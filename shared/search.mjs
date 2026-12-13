@@ -39,6 +39,119 @@ const compare = (a,b) => a < b ? -1 : a > b ? 1 : 0;
 // No substring search: "ai" does not occur in "claims" and "back" cannot hit "feedback".
 const noise = new Set("a an the of for and on with to in is how do i does can my our this that before after what when using from needs".split(" "));
 
+// Expand long questions only. These groups never affect document frequencies or ranking.
+// The first prefix in each group identifies the concept in English catalog metadata.
+const cues = `ticket task задач заявк тикет
+blocker блокир
+cycle loop круг цикл кольц замкн зацикл
+build сборк
+failure bug ошиб сбой баг
+section раздел глав
+sign approval согласов утвержд
+paragraph абзац
+edit правк правок прави
+reply ответ
+question вопрос
+enclosure attach вложен
+file файл
+folder subfolder папк папок подпап каталог директорий
+collision clash совпад конфликт коллиз одинаков
+news новост
+reprint перепечат
+independent независим
+version edition верси
+citation цитир
+link ссылк
+move перенос перенес
+proof коррект
+word слов
+localization translat перев
+page страниц
+blank пуст чистых незаполн
+print печат
+projector проектор
+overlap одновремен пересека пересеч
+revision редакция редакцию редакции редакций редакцие
+send рассыл разосла отправ
+obsolete outdated устар
+shelf shelves полк полок стеллаж полочн
+order поряд
+break reversed wrong обратн наруш неверн перепут неправил сбит инверс
+book книг томов
+archive архив
+inherit наслед унаслед досталс
+code код шифр
+museum музе
+label tag метк этикет маркиров номер ярлык инвентарн
+register ledger реестр регистрац журнал
+reuse duplicate повтор использов дублир дубликат занят выдан`.split("\n").map(line => line.split(" "));
+
+// Closed vocabulary for additional hints only. Do not guess the requested output
+// if any substantive word is unknown, even when a provider describes a familiar task.
+const comparison = [
+  "reversed", "wrong", "duplicate", "inherit", "compare", "verify", "conflict",
+  "different", "clash", "overlap", "independent", "review",
+  "провер", "свери", "сверь", "замкн", "зацикл", "сравн", "противореч", "конфликт", "различ",
+  "отлич", "обратн", "расходится", "расходятся", "расхожд", "совпадут", "блокир", "одновремен", "пересека", "пересеч", "впервые",
+  "независим", "первоисточник", "заново", "устарев", "пропал", "добавить", "наруш", "неверн",
+  "перепут", "неправил", "сбит", "инверс", "унаслед", "наследу", "досталс", "повтор", "дублир",
+  "дубликат", "использов", "занят", "выдан"
+];
+const connective = new Set((
+  "are did was were there which whose first each other together between again these " +
+  "both into across already last new old missing merge combine same name names " +
+  "как какой каком какая какие каких какую который которые которых что чем кто это этот эти после " +
+  "для при между если когда уже все оба нам надо нужно снова друг друга чтобы вместе " +
+  "ещё или под над без сейчас самом сама сами себя всю первой одинаково разных тому верно jira " +
+  "один одну два две двум двух двумя три четырех четыре пяти шести семи " +
+  "этом этой этого весь всё каждый свою другу они чего другим меня " +
+  "сколько штук сразу внутри дальше где которому кому какому той которой которую " +
+  "найди найти покажи хочу нужный него неё такое она его рядом своей своих других " +
+  "another next adjacent proposed right draft have find objects"
+).split(" "));
+const context = [
+  "имен", "имён", "объедин", "регистр", "копи", "исходник", "автор", "текст",
+  "перв", "стар", "новый", "новую", "новые", "новое", "появи", "цепоч", "издан", "источник",
+  "значени", "словар", "отрыв", "якор", "тетрад", "брошюр", "типограф",
+  "собира", "макет", "полос", "групп", "секци", "нужен", "понадоб", "доклад", "времен",
+  "параллель", "последн", "причин", "ведут", "помеч", "зависи", "план",
+  "редактор", "облож", "вёрстк", "верстк", "семинар", "разошл",
+  "конференц", "пике", "пиков", "переда", "максим", "учёт", "учет", "сложить",
+  "канал", "содержим", "родител", "стоят", "месте", "собрат", "требу",
+  "соседн", "местами", "расстанов", "библиотеч", "экземпляр", "экспонат", "предмет",
+  "коллекци", "предложен", "предлага", "совпада", "присво", "назначен", "вышестоящ", "вложенн", "собственн"
+];
+const operations = new Set([
+  "blocker", "cycle", "failure", "sign", "edit", "collision", "independent", "reprint",
+  "move", "proof", "localization", "blank", "overlap", "obsolete", "revision", "break", "inherit", "reuse"
+]);
+const starts = (word, prefixes) => prefixes.some(prefix => word.startsWith(prefix));
+function supplement(partial, terms, pool) {
+  if (partial.length >= 3 || !terms.some(word => starts(word, comparison))) return;
+  // The same verb expresses physical position and price in Russian.
+  if (terms.includes("сколько") && terms.includes("стоят")) return;
+  const groups = cues.filter(group => terms.some(word => starts(word, group)));
+  if (groups.length < 2 || !terms.every(word =>
+    connective.has(word) || /^\d+$/.test(word) || starts(word, comparison) ||
+    starts(word, context) || groups.some(group => starts(word, group)))) return;
+  let best, high = 1;
+  for (const doc of pool) {
+    const matches = ([prefix]) => doc.heading.some(w => w.startsWith(prefix)) ||
+      doc.description.some(w => w.startsWith(prefix));
+    const shared = groups.filter(matches);
+    if (!shared.some(([key]) => operations.has(key))) continue;
+    const count = shared.length;
+    if (count > high) {
+      high = count;
+      best = doc;
+    } else if (count === high) {
+      best = undefined;
+    }
+  }
+  if (best && !partial.some(({doc}) => doc.row.kind === best.row.kind && doc.row.id === best.row.id))
+    partial.push({doc:best});
+}
+
 export function createSearch(records, workflows = []) {
   const vocabulary = new Map(workflows.map(w => [w.id,w]));
   function heading(row) {
@@ -106,6 +219,7 @@ export function createSearch(records, workflows = []) {
       }
       partial.sort((a,b) => b.score - a.score || compare(a.doc.id,b.doc.id) ||
         compare(a.doc.row.kind,b.doc.row.kind));
+      supplement(partial, terms, pool);
       if (partial.length) return {rows:partial.map(hit => hit.doc.row), fallback:"partial"};
     }
     return {rows};
