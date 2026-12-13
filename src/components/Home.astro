@@ -2,7 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import QuickStart from "../components/QuickStart.jsx";
 import Directory from "../components/Directory.jsx";
-import {items,index} from "../lib/catalog.js";
+import {items,index,snapshot} from "../lib/catalog.js";
 import {companies, enterprises, graphs} from "../lib/organizations.js";
 import {entryURL} from "../i18n/routes.js";
 import {translationsByLanguage} from "../i18n/text.js";
@@ -32,7 +32,7 @@ const totals = [
   </section>
   <QuickStart client:load labels={quick} guide={entryURL(lang,true)}/>
   <noscript><p>{home.noscript} <a href="/departments" hreflang="en">{home.directory}</a>.</p></noscript>
-  <Directory client:load {items} labels={search} {lang} {departments}/>
+  <Directory client:load {items} {snapshot} labels={search} {lang} {departments}/>
   <script>
     // Continue to support bookmarks created by the original offline reader.
     const id = location.hash.slice(1);

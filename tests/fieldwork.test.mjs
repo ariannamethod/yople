@@ -37,15 +37,21 @@ test("Fieldwork search returns catalog records only. Evidence stays in the detai
   t.mock.method(globalThis, "fetch", async url => {
     assert(url.startsWith(origin));
     const path = url.slice(origin.length);
-    assert(["index.json", "library.json", ...Array.from(byId.values(), r => r.path)].includes(path));
+    assert(["summaries/catalog.search.json", "library.json", ...Array.from(byId.values(), r => r.path)].includes(path));
     return new Response(readFileSync("dist/" + path), {headers: {"Content-Type": "application/json"}});
   });
+  const search = read("dist/summaries/catalog.search.json");
+  assert.equal(search.snapshot, snapshot);
+  assert.deepEqual(search.records, records);
+  const indexText = JSON.stringify(search);
   for (const [id, item] of Object.entries(source)) {
+    for (const ref of item.references) assert(!indexText.includes(ref.url), id);
     const card = byId.get(id);
     assert(card);
     assert.equal(card.url, "https://yople.org/workflows/" + id);
     const list = await rest("search?kind=workflow&q=" + encodeURIComponent(id));
     const matches = await tool("search_library", { kind: "workflow", query: id });
+    assert.equal(matches?.snapshot, snapshot, id);
     for (const rows of [list.items, matches.rows]) {
       assert.equal(rows[0].id, id);
       for (const row of rows) {

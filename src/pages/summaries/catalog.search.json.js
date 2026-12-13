@@ -1,0 +1,8 @@
+import { index, items, manifest } from "../../lib/catalog.js";
+
+// One fixed origin read per search. Publish records and their vocabulary together,
+// never a per-query URL or the fictional answer keys.
+export function GET() {
+  const workflows = index.workflows.map((row, i) => ({...row, keywords:items[i].keywords}));
+  return Response.json({snapshot:manifest.snapshot, records:manifest.records, workflows});
+}

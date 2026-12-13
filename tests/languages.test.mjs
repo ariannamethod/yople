@@ -105,7 +105,7 @@ test("The English search example resolves to the same workflow over REST and MCP
   const requests = [];
   t.mock.method(globalThis, "fetch", async url => {
     requests.push(url);
-    return new Response(read("library.json"));
+    return new Response(read("summaries/catalog.search.json"));
   });
   const query = "news draft";
   const id = "seed-to-news-draft";
@@ -122,6 +122,6 @@ test("The English search example resolves to the same workflow over REST and MCP
       params:{name:"search_library", arguments:{query}}})
   }));
   assert.equal(mcp.status, 200);
-  assert.deepEqual(requests, ["https://sipyourdrink-ltd.github.io/yople/library.json"]);
+  assert.deepEqual(requests, ["https://sipyourdrink-ltd.github.io/yople/summaries/catalog.search.json"]);
   assert.equal((await mcp.json()).result.structuredContent.rows[0].id, id);
 });

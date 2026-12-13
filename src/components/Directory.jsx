@@ -1,67 +1,26 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUpRight, ChevronDown, Search, X } from "lucide-react";
+import { createSearch } from "../../shared/search.mjs";
 import "./Directory.css";
 
 const pageSize = 12;
 const featured = ["agent-delegation-boundaries", "seed-to-news-draft"];
-const aliases = new Map();
-for (const group of [
-  "ai ии एआई 人工智能 בינה מלאכותית", "news समाचार 新闻 article новости новость статья статью статьи חדשות כתבה",
-  "agent agents agentic multiagent multiagents агент агенты агентов мультиагенты סוכן סוכנים",
-  "governance oversight управление надзор ממשל פיקוח", "draft черновик טיוטה",
-  "review reviews проверка проверить בדיקה", "legal law право юристы юридический משפטי משפט",
-  "contract contracts договор договора договоры контракт חוזה חוזים", "privacy приватность פרטיות",
-  "finance финансы כספים", "invoice invoices счёт счет счета חשבונית", "audit аудит ביקורת",
-  "research исследование исследования מחקר", "accessibility accessible доступность נגישות",
-  "localization translation перевод תרגום", "mobility авто транспорт רכב", "physics физика פיזיקה",
-  "mathematics математика מתמטיקה", "stellar stars звёзды звезды כוכבים", "astronomy астрономия космос חלל",
-  "medtech медицина רפואה", "education образование обучение חינוך", "security безопасность אבטחה",
-]) {
-  const words = group.split(" ");
-  for (const word of words) aliases.set(word, words[0]);
-}
-
-function terms(text) {
-  // Chinese keywords may have no spaces. Keep Devanagari vowel marks attached.
-  const separated = text.toLowerCase().replace(/(人工智能|新闻)/gu, " $1 ");
-  return new Set((separated.match(/[\p{L}\p{M}\p{N}]+/gu) || []).map(w => aliases.get(w) ?? w));
-}
-
 function label(id) {
   const words = id.replaceAll("-", " ").replace(/\b(ai|bci)\b/g, s => s.toUpperCase());
   return words[0].toUpperCase() + words.slice(1);
 }
 
 function indexItems(items) {
-  const frequency = new Map();
-  const rows = items.map(item => {
-    const main = terms([item.id, item.title, ...item.departments].join(" "));
-    const extra = terms([...item.roles, item.keywords].join(" "));
-    for (const w of new Set([...main, ...extra])) frequency.set(w, (frequency.get(w) ?? 0) + 1);
-    const rank = featured.indexOf(item.id);
-    return { item, main, extra, rank: rank < 0 ? featured.length : rank, title: item.title.toLowerCase() };
-  });
-  // The same ordering on the server and client, independent of browser locale.
-  rows.sort((a, b) => a.rank - b.rank || (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
-  return { rows, frequency, departments: [...new Set(items.flatMap(i => i.departments))].sort() };
+  const rank = id => featured.includes(id) ? featured.indexOf(id) : featured.length;
+  const ordered = items.slice().sort((a,b) => rank(a.id) - rank(b.id) ||
+    (a.title.toLowerCase() < b.title.toLowerCase() ? -1 : a.title.toLowerCase() > b.title.toLowerCase() ? 1 : 0));
+  return {
+    search:createSearch(ordered, items),
+    departments:[...new Set(items.flatMap(item => item.departments))].sort()
+  };
 }
 
-function matches(index, query, department) {
-  const wanted = terms(query);
-  const hits = [];
-  for (const { item, main, extra } of index.rows) {
-    if (department && !item.departments.includes(department)) continue;
-    let score = item.id === query.toLowerCase().trim() ? 10000 : 0;
-    for (const w of wanted) {
-      const weight = main.has(w) ? 3 : extra.has(w) ? 1 : 0;
-      if (weight) score += weight * Math.log((index.rows.length + 1) / index.frequency.get(w));
-    }
-    if (!wanted.size || score > 0) hits.push({ item, score });
-  }
-  return hits.sort((a, b) => b.score - a.score).map(hit => hit.item);
-}
-
-export default function Directory({ items, labels, lang, departments }) {
+export default function Directory({ items, snapshot, labels, lang, departments }) {
   const plural = useMemo(() => new Intl.PluralRules(lang), [lang]);
   const phrase = (forms, n) => (forms[plural.select(n)] || forms.other).replace("{n}", String(n));
   const departmentName = id => departments[id] || label(id);
@@ -70,7 +29,8 @@ export default function Directory({ items, labels, lang, departments }) {
   const [department, setDepartment] = useState("");
   const [limit, setLimit] = useState(pageSize);
   const index = useMemo(() => indexItems(items), [items]);
-  const results = useMemo(() => matches(index, query, department), [index, query, department]);
+  const {rows:results, fallback} = useMemo(() => index.search(query,
+    item => !department || item.departments.includes(department)), [index, query, department]);
 
   useEffect(() => {
     function shortcut(event) {
@@ -93,18 +53,23 @@ export default function Directory({ items, labels, lang, departments }) {
 
   function submit(event) {
     event.preventDefault();
-    if (results.length) window.location.assign("/workflows/" + results[0].id);
+    // Explicit activation of a result link is the only navigation action.
+    if (results.length) document.getElementById("results")?.querySelector("a")?.focus();
+    else input.current.focus();
   }
 
   return (
-    <section className="directory" aria-label={labels.directory}>
-      {lang!=="en" && <p className="search-hint"><span lang="en">English</span> {labels.help}</p>}
+    <section className="directory" data-snapshot={snapshot} aria-label={labels.directory}>
+      <p className="search-hint" id="search-scope">
+        {labels.scope}
+        {lang!=="en" && <> <span lang="en">English</span> {labels.help}</>}
+      </p>
       <form className="dir-filters" role="search" onSubmit={submit}>
         <div className="dir-search">
           <button type="submit" aria-label={labels.submit} disabled={!results.length}>
             <Search size={21} strokeWidth={1.6} aria-hidden="true" />
           </button>
-          <input id="query" type="search" dir="auto" aria-label={labels.label}
+          <input id="query" type="search" dir="auto" aria-label={labels.label} aria-describedby="search-scope"
             autoComplete="off" aria-keyshortcuts="/" aria-controls="results"
             placeholder={labels.placeholder} value={query}
             onChange={event => { setQuery(event.target.value); setLimit(pageSize); }}
@@ -129,6 +94,7 @@ export default function Directory({ items, labels, lang, departments }) {
         </div>
       </form>
 
+      {fallback && <p className="search-hint" role="status">{fallback === "partial" ? labels.partial : labels.fallback}</p>}
       <div className="dir-head">
         <span role="status" aria-live="polite">{phrase(labels.count, results.length)}</span>
         <span>{labels.department}</span><span>{labels.steps}</span>

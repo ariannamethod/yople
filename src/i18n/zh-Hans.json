@@ -71,9 +71,10 @@
   },
   "search": {
     "directory": "工作流目录",
-    "submit": "打开第一条结果",
+    "scope": "仅搜索 Yople 目录。打开工作流即可查看来源。",
+    "submit": "将焦点移到第一条结果",
     "label": "搜索工作流",
-    "placeholder": "搜索工作流或角色",
+    "placeholder": "按主题或 ID 搜索工作流",
     "clear": "清空搜索",
     "filter": "按部门筛选",
     "all": "全部部门",
@@ -91,7 +92,9 @@
     "reset": "清除筛选条件",
     "more": "显示更多",
     "help": "输入英文关键词（如“news draft”），或选择一个部门。",
-    "agentHelp": "使用 API 和 MCP 搜索时，请输入英文关键词，如“news draft”。"
+    "agentHelp": "使用 API 和 MCP 搜索时，请输入英文关键词，如“news draft”。",
+    "fallback": "没有匹配全部关键词的结果。以下结果省略了“人工智能”。",
+    "partial": "仅匹配了部分关键词。请尝试两三个主题词或完整 ID。"
   },
   "departments": {
     "accessibility": "无障碍",

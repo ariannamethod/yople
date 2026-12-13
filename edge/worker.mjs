@@ -1,3 +1,4 @@
+import { createSearch } from "../shared/search.mjs";
 // Stateless JSON responses on /mcp. Bundle with test.mjs to avoid all upstream I/O.
 const SNAPSHOT = /* YOPLE_SNAPSHOT */ null;
 const SOURCE = "https://sipyourdrink-ltd.github.io/yople/";
@@ -26,7 +27,7 @@ const tools = [
       id: { type: "string", pattern: "^[a-z0-9]+(-[a-z0-9]+)*$", maxLength: 128 }
     }}
   }, {
-    name: "search_library", description: "Find a public company, enterprise, graph, SOP, role or workflow. Omit query to browse a kind. Returns canonical citations and IDs. Public keywords only.",
+    name: "search_library", description: "Find a public company, enterprise, graph, SOP, role or workflow. Omit query to browse a kind. Returns canonical citations, IDs and snapshot. A without-ai fallback omits the AI qualifier. A partial fallback matches some words only. Try English keywords or an exact ID if empty. Public keywords only.",
     annotations,
     inputSchema: { type: "object", additionalProperties: false, properties: {
       kind: kindSchema, query: { type: "string", maxLength: 400 },
@@ -100,85 +101,33 @@ async function checked(base, row, frozenText) {
   return card;
 }
 
-const aliases = new Map();
-for (const group of [
-  "ai ии בינה", "agent agents agentic multiagent multiagents агент агенты агентов סוכן סוכנים",
-  "news article новости новость статья статью חדשות", "invoice invoices счет счёт счета חשבונית",
-  "governance управление надзор ממשל", "privacy приватность פרטיות", "contract contracts договор контракт חוזה",
-]) {
-  const words = group.split(" ");
-  for (const w of words) aliases.set(w, words[0]);
+function workflowSearch(rows) {
+  const lookup = createSearch(rows.map(row => ({
+    id:row.id, kind:"workflow", title:row.scenarios[0].title,
+    topics:row.scenarios.map(s => s.department), source:row, sha256:row.sha256
+  })), rows);
+  return (query, limit = 3) => {
+    if (!query.trim()) return {rows:[]};
+    const {rows, fallback} = lookup(query);
+    return {rows:rows.slice(0,limit).map(({source}) => {
+      const scenarios = source.scenarios.map(s => ({...s,id:source.id,kind:"workflow",topics:[s.department]}));
+      const match = scenarios.length > 1 && createSearch(scenarios)(query).rows[0];
+      const {title, department} = match || scenarios[0];
+      return {id:source.id, kind:source.kind, title, department};
+    }), fallback};
+  };
 }
-const stop = new Set("a an the of for and on with to in is how do i workflow workflows".split(" "));
-function terms(text) {
-  return new Set((text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter(w => !stop.has(w)).map(w => aliases.get(w) || w));
-}
-function corpus(rows) {
-  const counts = new Map();
-  const docs = rows.map(({ id, kind, scenarios }) => {
-    const keys = terms(id);
-    const items = scenarios.map(({ title, department }) => ({
-      row: { id, kind, title, department }, words: terms(title + " " + department)
-    }));
-    for (const term of new Set([...keys, ...items.flatMap(x => [...x.words])]))
-      counts.set(term, (counts.get(term) || 0) + 1);
-    return { id, keys, items };
-  });
-  return { counts, docs };
-}
-const frozen = SNAPSHOT && corpus(validate(SNAPSHOT.workflows));
-function search({ counts, docs }, query, limit = 3) {
-  const words = [...terms(query)];
-  const ranked = [];
-  for (const doc of docs) {
-    let best = 0, hit;
-    for (const { words: title, row } of doc.items) {
-      let score = query.trim().toLowerCase() === doc.id ? 10000 : 0;
-      for (const w of words) {
-        if (doc.keys.has(w) || title.has(w)) score += (doc.keys.has(w) ? 1.2 : 1) * Math.log((docs.length + 1) / counts.get(w));
-      }
-      if (score > best) { best = score; hit = row; }
-    }
-    if (hit) ranked.push({ score: best, row: hit });
-  }
-  ranked.sort((a, b) => b.score - a.score || a.row.id.localeCompare(b.row.id));
-  return { rows: ranked.slice(0, limit).map(d => d.row) };
-}
-
-const libraryAliases = new Map(aliases);
-for (const group of [
-  "company companies organization organizations virtual компания компании",
-  "graph graphs граф графы", "enterprise enterprises объединение",
-  "sop sops procedure procedures регламент регламенты", "role roles роли",
-  "medical medicine health healthcare медицина", "nonprofit charity некоммерческая",
-  "agriculture farming farm урожай", "space astronomy космос", "workflow workflows"
-]) {
-  const words = group.split(" ");
-  for (const w of words) libraryAliases.set(w, words[0]);
-}
-function libraryTerms(text) {
-  const words = text.toLowerCase().replace(/non[- ]profit/g, "nonprofit").match(/[\p{L}\p{N}]+/gu) || [];
-  return new Set(words.filter(w => !["the","a","in","of","and","for"].includes(w)).map(w => libraryAliases.get(w) || w));
-}
+const frozen = SNAPSHOT && workflowSearch(validate(SNAPSHOT.workflows));
+const frozenLibrary = SNAPSHOT && createSearch(SNAPSHOT.records, SNAPSHOT.workflows);
 async function libraryRequest(base, name, args) {
-  const records = SNAPSHOT ? SNAPSHOT.records :
-    JSON.parse(decode.decode(await asset(base, "library.json", 524288))).records;
-  const rows = records.filter(r => !args.kind || r.kind === args.kind);
+  const path = name === "search_library" ? "summaries/catalog.search.json" : "library.json";
+  const {records, snapshot, workflows} = SNAPSHOT ?? JSON.parse(decode.decode(await asset(base, path, 524288)));
   if (name === "search_library") {
-    const query = (args.query ?? "").trim().toLowerCase();
-    const words = libraryTerms(query);
-    const hits = [];
-    for (const row of rows) {
-      const keys = libraryTerms([row.id, row.title, row.description, row.kind, ...(row.topics || [])].join(" "));
-      const domain = libraryTerms(row.domain ?? "");
-      const score = query === row.id.toLowerCase() ? 1000 : !query ? 1 :
-        [...words].reduce((total, w) => total + (domain.has(w) ? 1.5 : keys.has(w) ? 1 : 0), 0);
-      if (score) hits.push({ row, score });
-    }
-    hits.sort((a, b) => b.score - a.score || a.row.id.localeCompare(b.row.id));
-    return { rows: hits.slice(0, args.limit ?? 5).map(x => x.row) };
+    const lookup = frozenLibrary || createSearch(records, validate(workflows));
+    const {rows, fallback} = lookup(args.query ?? "", row => !args.kind || row.kind === args.kind);
+    return {rows:rows.slice(0, args.limit ?? 5), snapshot, fallback};
   }
-  const row = rows.find(r => r.id.toLowerCase() === args.id.toLowerCase());
+  const row = records.find(r => r.kind === args.kind && r.id.toLowerCase() === args.id.toLowerCase());
   if (!row) return null;
   if (row.path !== folders.get(args.kind) + "/" + row.id + ".json") throw Error("Unexpected path");
   const raw = SNAPSHOT && (args.kind === "workflow" ? SNAPSHOT.cards[row.id] : SNAPSHOT.assets[row.path]);
@@ -203,8 +152,13 @@ function validArguments(tool, args) {
 
 async function invoke(base, name, args) {
   if (name === "search_library" || name === "get_record") return libraryRequest(base, name, args);
-  const rows = SNAPSHOT?.workflows ?? validate(JSON.parse(decode.decode(await asset(base, "index.json", 524288))).workflows);
-  if (name === "search_workflows") return search(frozen || corpus(rows), args.query, args.limit);
+  const path = name === "search_workflows" ? "summaries/catalog.search.json" : "index.json";
+  const payload = SNAPSHOT ?? JSON.parse(decode.decode(await asset(base, path, 524288)));
+  const rows = SNAPSHOT ? payload.workflows : validate(payload.workflows);
+  if (name === "search_workflows") {
+    const matches = (frozen || workflowSearch(rows))(args.query, args.limit);
+    return {...matches, snapshot:payload.snapshot};
+  }
   const row = rows.find(r => r.id === args.id);
   return row ? loadCard(base, row) : null;
 }

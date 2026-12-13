@@ -1,0 +1,124 @@
+// Exercise the actual shipped bundles. The mocked Pages source serves public JSON only.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import api from "../build/api.mjs";
+import { createSearch } from "../shared/search.mjs";
+import { items, snapshot } from "../src/lib/catalog.js";
+
+const library = JSON.parse(readFileSync("dist/library.json"));
+const workflow = row => row.kind === "workflow";
+const ids = rows => rows.map(row => row.id);
+const keys = rows => rows.map(row => row.kind + "/" + row.id);
+const seed = "seed-to-news-draft";
+const backup = "alternate-source-readiness";
+const examples = [
+  ["back", backup], ["backup supplier", backup], ["BACKUP SUPP", backup], [backup, backup],
+  ["news draft", seed], [seed.toUpperCase(), seed], ["AI news", seed], ["новости ИИ", seed],
+  ["人工智能新闻", seed], ["एआई समाचार", seed], ["supplier zzznomatch", null],
+  ["Contract clause needs counsel review", "legal-adversarial-review"],
+  ["invoice mismatch", "procure-to-pay-3way"],
+  ["edback", null], ["zzznomatch", null], ["...", null]
+];
+async function rest(query, extra = "") {
+  const req = new Request("https://api.yople.org/v1/search?q=" + encodeURIComponent(query) + extra,
+    {headers:{"CF-Connecting-IP":"192.0.2.42"}});
+  const r = await api.fetch(req, {RATE:{limit:async () => ({success:true})}});
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("X-Yople-Snapshot"), snapshot);
+  const result = await r.json();
+  assert.equal(result.snapshot, snapshot);
+  return result;
+}
+async function call(server, name, args) {
+  const r = await server.fetch(new Request("https://yople.org/mcp", {
+    method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json, text/event-stream",
+      "MCP-Protocol-Version":"2025-11-25"},
+    body:JSON.stringify({jsonrpc:"2.0", id:1, method:"tools/call", params:{name, arguments:args}})
+  }));
+  assert.equal(r.status, 200);
+  const result = (await r.json()).result;
+  assert(!result.isError);
+  return result.structuredContent;
+}
+
+test("IDs are unambiguous within a kind, prefix matching is bounded and pages are stable", async () => {
+  const find = createSearch(library.records);
+  for (const row of library.records) {
+    const result = find(" " + row.id.toUpperCase() + " ", r => r.kind === row.kind);
+    assert.deepEqual(keys(result.rows), keys([row]));
+  }
+  assert.deepEqual(keys((await rest("harvest-network")).items), ["enterprise/harvest-network","graph/harvest-network"]);
+  assert.equal((await rest("sop-ops-02")).items[0].id, "SOP-OPS-02");
+  assert.equal(find("ba", workflow).rows.some(r => r.id === backup), false);
+  assert.equal(find("bAcK", workflow).rows[0].id, backup);
+  assert.equal(find("backup supplier").rows[0].id, backup);
+  assert.deepEqual(find("backup unrecognizedword").rows, []);
+  const all = await rest("back");
+  const first = await rest("back", "&limit=2");
+  const next = await rest("back", "&offset=" + first.next_offset);
+  assert.deepEqual(keys([...first.items,...next.items]), keys(all.items));
+  assert(!all.items.some(row => row.id === "orchard-union"));
+  assert.equal((await rest("news draft")).fallback, undefined);
+  assert.equal((await rest("AI news")).fallback, "without-ai");
+  assert.equal((await rest("AI zzznomatch")).fallback, undefined);
+  assert.equal((await rest("I need help checking a backup supplier")).fallback, "partial");
+  const spec = await api.fetch(new Request("https://api.yople.org/openapi.json", {
+    headers:{"CF-Connecting-IP":"192.0.2.42","If-None-Match":'W/"'+snapshot+'-/openapi.json-application/json-v1"'}
+  }), {RATE:{limit:async () => ({success:true})}});
+  assert.equal(spec.status, 200);
+  assert.match(spec.headers.get("ETag"), /-v2"$/);
+});
+
+for (const mode of ["--origin", "frozen"]) {
+  test("Homepage, REST and hosted MCP search parity · " + mode, async t => {
+    const bytes = execFileSync(process.execPath, ["edge/bundle.mjs", ...(mode === "frozen" ? [] : [mode])],
+      {maxBuffer:2 ** 21, stdio:["ignore","pipe","pipe"]});
+    assert(bytes.length < 1200000);
+    const server = (await import("data:text/javascript;base64," + bytes.toString("base64"))).default;
+    const requests = [];
+    t.mock.method(globalThis, "fetch", async url => {
+      const file = "summaries/catalog.search.json";
+      requests.push(url);
+      if (!url.endsWith("/"+file)) return new Response(null,{status:404});
+      return new Response(readFileSync("dist/" + file));
+    });
+    assert.equal(snapshot, library.snapshot);
+    const ui = createSearch(items,items);
+    for (const [query, expected] of examples) {
+      const found = ui(query);
+      assert.equal(found.rows[0]?.id ?? null, expected, query);
+      const all = await rest(query);
+      const filtered = await rest(query, "&kind=workflow");
+      const mcp = await call(server, "search_library", {query, limit:10});
+      const viaKind = await call(server, "search_library", {query, kind:"workflow", limit:10});
+      const legacy = await call(server, "search_workflows", {query});
+      assert.equal(mcp.snapshot, snapshot);
+      assert.equal(viaKind.snapshot, snapshot);
+      assert.equal(legacy.snapshot, snapshot);
+      assert.equal(all.items[0]?.id ?? null, expected, query);
+      assert.deepEqual(keys(all.items), keys(mcp.rows), query);
+      assert.deepEqual(ids(filtered.items), ids(found.rows.slice(0,10)), query);
+      assert.deepEqual(ids(viaKind.rows), ids(filtered.items), query);
+      assert.deepEqual(ids(legacy.rows), ids(found.rows.slice(0,3)), query);
+      assert.equal(found.fallback, viaKind.fallback);
+      assert.equal(mcp.fallback, all.fallback);
+    }
+    let secondary = 0;
+    for (const card of items) for (const scenario of card.scenarios.slice(1)) {
+      const query = scenario.title;
+      const direct = (await call(server, "search_workflows", {query})).rows[0];
+      assert.equal(direct.id, card.id);
+      assert.equal(direct.title, query);
+      assert.equal(direct.department, scenario.department);
+      assert.equal((await call(server, "search_library", {query,kind:"workflow"})).rows[0].id, card.id);
+      assert.equal((await rest(query, "&kind=workflow")).items[0].id, card.id);
+      assert.equal(ui(query).rows[0].id, card.id);
+      secondary++;
+    }
+    assert(secondary > 0);
+    assert.equal(requests.length, mode === "frozen" ? 0 : 3 * examples.length + 2 * secondary);
+    assert(requests.every(url => url === "https://sipyourdrink-ltd.github.io/yople/summaries/catalog.search.json"));
+  });
+}

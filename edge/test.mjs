@@ -5,6 +5,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import worker from "./worker.mjs";
+import {keywords} from "../shared/fields.mjs";
+import { standalone as moduleText } from "./standalone.mjs";
 
 const digest = raw => createHash("sha256").update(raw).digest("hex");
 const marker = "/* YOPLE_SNAPSHOT */ null";
@@ -12,7 +14,6 @@ const endpoint = "https://yople.org/mcp";
 const legacy = "2025-11-25", current = "2026-07-28";
 const ns = "io.modelcontextprotocol/";
 const headers = { "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
-const moduleText = readFileSync(new URL("./worker.mjs", import.meta.url), "utf8");
 function bundle(read) {
   const index = JSON.parse(read("index.json"));
   assert.equal(index.version, 1);
@@ -30,10 +31,10 @@ function bundle(read) {
     assert.equal(card.id, id);
     assert.deepEqual(card.scenarios, scenarios);
     cards[id] = raw;
-    return { id, kind, sha256, path, scenarios };
+    return { id, kind, sha256, path, scenarios, keywords:keywords(card) };
   });
   assert(workflows.length && moduleText.includes(marker));
-  const records = index.roles ? JSON.parse(read("library.json")).records : [];
+  const {records, snapshot} = index.roles ? JSON.parse(read("library.json")) : {records:[]};
   const assets = Object.create(null);
   for (const r of records) {
     assert.match(r.path, /^(workflows|companies|enterprises|graphs|roles|sops)\/[a-zA-Z0-9-]+\.json$/);
@@ -41,7 +42,7 @@ function bundle(read) {
     assert.equal(digest(contents), r.sha256);
     if (r.kind !== "workflow") assets[r.path] = contents;
   }
-  const source = moduleText.replace(marker, () => JSON.stringify({ workflows, cards, records, assets }));
+  const source = moduleText.replace(marker, () => JSON.stringify({ workflows, cards, records, snapshot, assets }));
   assert(Buffer.byteLength(source) < 1200000, "Review bundle size");
   return { source, workflows, records };
 }
@@ -53,7 +54,7 @@ const scenarios = [{ title: "Draft news", department: "editorial" }];
 const raw = JSON.stringify({ id, scenarios, stages: [], case: "Demo" });
 const row = { id, kind: "brief", path: "workflows/" + id + ".json", sha256: digest(raw), scenarios };
 const index = { version: 1, workflows: [row], answers: ["NEVER_EXPOSE"] };
-const files = { "index.json": JSON.stringify(index), [row.path]: raw };
+const files = { "summaries/catalog.search.json": JSON.stringify(index), "index.json": JSON.stringify(index), [row.path]: raw };
 if (bundling) assert(dir, "Pass a dist directory");
 const { source, workflows, records } = bundle(path => dir ? readFileSync(join(dir, path), "utf8") : files[path]);
 assert(!source.includes("NEVER_EXPOSE"));
@@ -146,7 +147,7 @@ for (const { kind, id } of records) {
 }
 assert.equal(calls.length, 0);
 if (dir) {
-  for (const path of ["library.json", "graphs/harvest-network.json"])
+  for (const path of ["library.json", "summaries/catalog.search.json", "graphs/harvest-network.json"])
     files[path] = readFileSync(join(dir, path), "utf8");
   const hit = await call(worker, "search_library", { query: "harvest", kind: "graph" });
   assert.equal(hit.result.structuredContent.rows[0].kind, "graph");
