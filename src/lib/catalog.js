@@ -1,3 +1,4 @@
+import { keywords } from "../../shared/fields.mjs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -9,12 +10,17 @@ export function label(id) {
   const text = id.split("-").map(word => names[word] ?? word).join(" ");
   return text[0].toUpperCase() + text.slice(1);
 }
-export const items = cards.map(c => ({
-  id: c.id, title: c.scenarios[0].title,
-  departments: [...new Set(c.scenarios.map(s => s.department))],
-  roles: [...new Set(c.stages.map(s => s.role))], stages: c.stages.length,
-  keywords: [c.brief?.inputs, c.brief?.deliverable, ...c.scenarios.slice(1).map(s => s.title)].join(" ")
-}));
+export const manifest = read("library.json");
+export const snapshot = manifest.snapshot;
+const workflows = new Map(manifest.records.filter(r => r.kind === "workflow").map(r => [r.id,r]));
+export const items = cards.map(card => {
+  const row = workflows.get(card.id);
+  if (!row || row.sha256 !== card.sha256) throw Error("Workflow snapshot mismatch: " + card.id);
+  return {id:row.id, kind:row.kind, title:row.title, topics:row.topics,
+    sha256:row.sha256, scenarios:card.scenarios, keywords:keywords(card),
+    roles:[...new Set(card.stages.map(s => s.role))],
+    departments:[...new Set(card.scenarios.map(s => s.department))], stages:card.stages.length};
+});
 export const departments = index.departments.map(({id}) => ({
   id, title: label(id), rows: items.filter(item => item.departments.includes(id))
 }));

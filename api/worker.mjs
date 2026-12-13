@@ -1,3 +1,5 @@
+import { keywords } from "../shared/fields.mjs";
+import { createSearch } from "../shared/search.mjs";
 import { Router } from "itty-router";
 import catalog from "../build/catalog.json";
 import { collections, spec } from "./schema.mjs";
@@ -5,10 +7,8 @@ import { help } from "./help.mjs";
 
 const { rows, snapshot } = catalog;
 const index = new Map(rows.map(row => [row.kind + "/" + row.id, row]));
-const metadata = rows.map(({data, ...meta}) => ({
-  meta, text:[meta.id, meta.title, meta.domain, meta.description, ...(meta.topics ?? []),
-    data.department, data.trigger, data.brief?.deliverable].join(" ").toLowerCase()
-}));
+const searchCatalog = createSearch(rows.map(({data, ...meta}) => meta),
+  rows.filter(r => r.kind === "workflow").map(r => ({id:r.id,sha256:r.sha256,scenarios:r.data.scenarios,keywords:keywords(r.data)})));
 const service = { name:"Yople", snapshot, collections:Object.keys(collections),
   docs:"https://docs.yople.org/api/", openapi:"https://api.yople.org/openapi.json",
   search:"https://api.yople.org/v1/search?q=harvest&kind=graph", mcp:"https://yople.org/mcp",
@@ -39,7 +39,7 @@ function send(req, data, status=200, mime=json, extra={}) {
     ...extra
   });
   if(status === 200 && !req.search && req.path !== "/v1/health") {
-    const tag = 'W/"' + snapshot + '-' + req.path + '-' + mime + '-v1"';
+    const tag = 'W/"' + snapshot + '-' + req.path + '-' + mime + (req.path === "/openapi.json" ? '-v2"' : '-v1"');
     headers.set("ETag",tag);
     headers.set("Cache-Control","public, max-age=120, no-transform");
     if ((req.headers.get("If-None-Match") ?? "").split(/\s*,\s*/).some(t=>t === tag || t === "*")) status=304;
@@ -55,10 +55,9 @@ function page(req, fixedKind) {
       q.length > 120 || !/^[1-9]\d?$/.test(limit) || +limit>25 ||
       !/^(0|[1-9]\d{0,3})$/.test(offset) || +offset>1000)
     return fail(req,400,"Use a singular kind, q up to 120 characters, limit 1–25 and offset 0–1000.");
-  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const result = metadata.filter(r => (!kind || r.meta.kind===kind) && terms.every(t=>r.text.includes(t)));
+  const {rows:result, fallback} = searchCatalog(q, row => !kind || row.kind === kind);
   const end = +offset + +limit;
-  return send(req,{items:result.slice(+offset,end).map(r=>r.meta),total:result.length,
+  return send(req,{items:result.slice(+offset,end),total:result.length,fallback,
     limit:+limit,offset:+offset,next_offset:end<result.length && end<=1000 ? end : null,snapshot});
 }
 function record({kind,id,url,sha256,data}) {

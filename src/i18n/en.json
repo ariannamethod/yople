@@ -70,9 +70,9 @@
   },
   "search": {
     "directory": "Workflow directory",
-    "submit": "Open first result",
+    "submit": "Focus the first result",
     "label": "Search workflows",
-    "placeholder": "Search workflows or roles",
+    "placeholder": "Search workflows by topic or ID",
     "clear": "Clear search",
     "filter": "Filter by department",
     "all": "All departments",
@@ -90,7 +90,9 @@
     "reset": "Clear filters",
     "more": "Show more",
     "help": "Try an English keyword like “news draft” or choose a department.",
-    "agentHelp": "Use English keywords such as “news draft” for API and MCP searches."
+    "agentHelp": "Use English keywords such as “news draft” for API and MCP searches.",
+    "fallback": "No match for all terms. Showing results without the AI qualifier.",
+    "partial": "Partial matches only. Try two or three topic words or an exact ID."
   },
   "departments": {}
 }

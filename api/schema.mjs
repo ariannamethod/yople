@@ -37,10 +37,11 @@ function get(operationId,summary,parameters,type) {
     503:problem("Temporarily unavailable")
   }}};
 }
+schemas.List.properties.fallback = {type:"string",enum:["without-ai","partial"]};
 const paths = {
   "/v1":get("describeService","Read the service directory",[],"Service"),
   "/v1/health":get("checkHealth","Check the loaded snapshot",[],"Health"),
-  "/v1/search":get("searchCatalog","Match all words in public catalog metadata",[...filters,param("kind",kind)],"List"),
+  "/v1/search":get("searchCatalog","Search public labels by all terms, then prefixes of 3+ characters. An unmatched AI qualifier can be omitted with fallback=without-ai. Long questions may return fallback=partial.",[...filters,param("kind",kind)],"List"),
   "/v1/graphs/{id}/plan":get("getGraphPlan","Inspect parallel drafts and required review stops",id,"Plan")
 };
 for(const [plural,singular] of Object.entries(collections)) {
