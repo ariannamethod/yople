@@ -70,6 +70,7 @@
   },
   "search": {
     "directory": "Workflow directory",
+    "scope": "Search the Yople catalog only. Open a workflow to see its sources.",
     "submit": "Focus the first result",
     "label": "Search workflows",
     "placeholder": "Search workflows by topic or ID",

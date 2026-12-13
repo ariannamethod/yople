@@ -71,6 +71,7 @@
   },
   "search": {
     "directory": "工作流目录",
+    "scope": "仅搜索 Yople 目录。打开工作流即可查看来源。",
     "submit": "将焦点移到第一条结果",
     "label": "搜索工作流",
     "placeholder": "按主题或 ID 搜索工作流",

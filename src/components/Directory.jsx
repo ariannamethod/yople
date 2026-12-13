@@ -60,13 +60,16 @@ export default function Directory({ items, snapshot, labels, lang, departments }
 
   return (
     <section className="directory" data-snapshot={snapshot} aria-label={labels.directory}>
-      {lang!=="en" && <p className="search-hint"><span lang="en">English</span> {labels.help}</p>}
+      <p className="search-hint" id="search-scope">
+        {labels.scope}
+        {lang!=="en" && <> <span lang="en">English</span> {labels.help}</>}
+      </p>
       <form className="dir-filters" role="search" onSubmit={submit}>
         <div className="dir-search">
           <button type="submit" aria-label={labels.submit} disabled={!results.length}>
             <Search size={21} strokeWidth={1.6} aria-hidden="true" />
           </button>
-          <input id="query" type="search" dir="auto" aria-label={labels.label}
+          <input id="query" type="search" dir="auto" aria-label={labels.label} aria-describedby="search-scope"
             autoComplete="off" aria-keyshortcuts="/" aria-controls="results"
             placeholder={labels.placeholder} value={query}
             onChange={event => { setQuery(event.target.value); setLimit(pageSize); }}

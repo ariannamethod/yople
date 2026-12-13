@@ -29,6 +29,8 @@ def verify(browser, mobile):
             requests.append(request.url)
         page.on("request", observe)
         field = page.locator("#query")
+        expect(field).to_have_attribute("aria-describedby", "search-scope")
+        expect(page.locator("#search-scope")).to_contain_text("Yople")
         links = page.locator("#results a")
         for query, target in [("back", BACKUP), ("backup supplier", BACKUP), (BACKUP, BACKUP),
                               ("AI news", SEED), (native, SEED), ("news draft", SEED), (SEED, SEED)]:
