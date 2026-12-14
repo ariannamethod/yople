@@ -28,6 +28,8 @@ const routes = [
   ["/departments/privacy", "departments/privacy.html", ["/departments/privacy.html", "/departments/privacy/"]],
   ["/workflows/seed-to-news-draft", "workflows/seed-to-news-draft.html", ["/workflows/seed-to-news-draft.html", "/workflows/seed-to-news-draft/"]],
   ["/agents", "agents.html", ["/agents.html", "/agents/"]],
+  ["/playground", "playground.html", ["/playground.html", "/playground/"]],
+  ...["ru", "zh-hans", "hi"].map(lang=>["/"+lang+"/playground",lang+"/playground.html",["/"+lang+"/playground.html","/"+lang+"/playground/"]]),
   ["/press/", "press/index.html", ["/press", "/press.html", "/press/index.html"]],
   ["/about", "about.html", ["/about.html", "/about/"]],
   ["/legal", "legal/index.html", ["/legal/", "/legal/index.html", "/legal.html"]],
@@ -50,6 +52,16 @@ for (const [clean, file, aliases] of routes) {
   assert.equal(calls.length, before);
 }
 
+assert.match((await visit("/playground")).headers.get("Content-Security-Policy"), /connect-src https:/);
+assert.equal((await visit("/playground")).headers.get("Link"),
+  '<https://yople.org/.well-known/api-catalog>; rel="api-catalog", <https://api.yople.org/openapi.json>; rel="service-desc"; type="application/json"');
+assert(!((await visit("/")).headers.get("Content-Security-Policy").includes("connect-src https:")));
+
+for (const route of ["/RU/AGENTS", "/RU/PLAYGROUND"]) {
+  const response = await visit(route);
+  assert.equal(response.status,308);
+  assert.equal(response.headers.get("Location"),host+route.toLowerCase());
+}
 const detail = "/workflows/seed-to-news-draft";
 for (const [accept, format] of [
   ["text/markdown", "md"],
