@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import "./RecordExports.css";
 
 const names={md:"Markdown",yaml:"YAML",json:"JSON"};
@@ -6,6 +6,8 @@ export default function RecordExports({section,id}) {
   const [format,setFormat]=useState("md");
   const [status,setStatus]=useState("");
   const [busy,setBusy]=useState(false);
+  const [ready,setReady]=useState(false);
+  useEffect(()=>setReady(true),[]);
   const path=`/exports/v1/${section}/${id}.${format}`;
   async function copy() {
     setBusy(true);setStatus("");
@@ -25,7 +27,7 @@ export default function RecordExports({section,id}) {
       <select id={`export-${section}-${id}`} value={format} onChange={e=>{setFormat(e.target.value);setStatus("");}} disabled={busy}>
         {Object.entries(names).map(([value,label])=><option key={value} value={value}>{label}</option>)}
       </select>
-      <button type="button" onClick={copy} disabled={busy} aria-label={`Copy ${names[format]} export`}>{busy ? "Copying…" : "Copy"}</button>
+      <button type="button" onClick={copy} disabled={busy || !ready} aria-label={`Copy ${names[format]} export`}>{busy ? "Copying…" : "Copy"}</button>
       <a href={path} download={`${id}.${format}`}>Download</a>
     </div>
     <p className="record-export-note">Complete record with sources, language and catalog version. <a href="https://docs.yople.org/formats/">Format guide</a></p>

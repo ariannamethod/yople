@@ -43,8 +43,8 @@ const procedures = [...new Set(scenarios.map(s => s.sop).filter(Boolean))];
       <a href={`#practice-${id}`}>Try the case</a>
     </div>
 
-    <RecordPrompt client:load section="workflows" id={id}/>
     <RecordExports client:load section="workflows" id={id}/>
+    <RecordPrompt client:load section="workflows" id={id}/>
     {brief ? (
       <dl class="brief">
         <div><dt>Deliverable</dt><dd>{brief.deliverable}</dd></div>
