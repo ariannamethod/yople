@@ -312,6 +312,13 @@ function show(focus) {
   $("check").textContent = keys[c.id].check;
   $("permalink").href="workflows/"+c.id+".html";
   $("record").href="workflows/"+c.id+".json";
+  let exports=document.getElementById("portable-links");
+  if(!exports) { exports=make("p",null,"sub");exports.id="portable-links";$("record").parentElement.after(exports); }
+  exports.replaceChildren(make("span","Export complete record: "));
+  for(const [format,title] of [["md","Markdown"],["yaml","YAML"],["json","JSON"]]) {
+    const link=make("a",title);link.href="exports/v1/workflows/"+c.id+"."+format;link.download=c.id+"."+format;
+    exports.append(link,make("span"," · "));
+  }
   $("details").open = false;
   $("slug").textContent = c.id;
   $("sha").textContent = "File SHA-256 · "+c.sha256;

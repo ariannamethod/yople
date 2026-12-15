@@ -1,0 +1,11 @@
+.record-exports { margin: 1.5rem 0; padding: 1rem 0; border-block: 1px solid var(--line); }
+.record-export-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1rem; }
+.record-export-controls label { font-weight: 650; }
+.record-export-controls select,.record-export-controls button { font: inherit; min-height: 44px; border: 1px solid var(--line); border-radius: 5px; padding: .5rem .8rem; }
+.record-export-controls select { color: var(--ink); background: var(--paper); }
+.record-export-controls button { background: var(--accent); color: white; cursor: pointer; }
+.record-export-controls button:disabled { opacity: .65; cursor: wait; }
+.record-export-controls a { display: inline-flex; align-items: center; min-height: 44px; }
+.record-export-note { margin: .7rem 0 0; font-size: .9rem; color: var(--muted); }
+.record-export-status { display: block; min-height: 1.5em; margin-top: .35rem; font-size: .9rem; }
+.record-exports :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

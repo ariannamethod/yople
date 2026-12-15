@@ -1,6 +1,7 @@
 ---
 import { readFileSync } from "node:fs";
 import {RecordPrompt} from "../../components/QuickStart.jsx";
+import RecordExports from "../../components/RecordExports.jsx";
 import Layout from "../../layouts/Layout.astro";
 import { index, items, label } from "../../lib/catalog.js";
 
@@ -44,6 +45,7 @@ const description = mission.length <= 160 ? mission : mission.slice(0, 157).repl
     <p class="eyebrow">{label(role.department)} · {label(role.level)}</p>
     <h1>{role.title}</h1>
     <p class="lead">{mission}</p>
+    <RecordExports client:load section="roles" id={role.role}/>
     <RecordPrompt client:load section="roles" id={role.role}/>
     {manager && (
       <p>Reports to {knownRoles.has(manager)

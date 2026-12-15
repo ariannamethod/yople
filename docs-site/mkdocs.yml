@@ -64,6 +64,7 @@ nav:
   - Reference:
       - Public API: api.md
       - Catalog records: records.md
+      - Portable formats: formats.md
       - Verification and limits: verification.md
   - Open Yople: https://yople.org/
   - API explorer: https://api.yople.org/

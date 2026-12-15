@@ -1061,6 +1061,95 @@
           }
         }
       }
+    },
+    "/exports/v1/index.json": {
+      "get": {
+        "operationId": "getExportIndex",
+        "summary": "Read representation paths and byte digests for the same public catalog snapshot",
+        "responses": {
+          "200": {
+            "description": "Portable export index",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exports/v1/{collection}/{id}.{format}": {
+      "get": {
+        "operationId": "getPortableRecord",
+        "summary": "Download a complete public Record v1 as JSON, YAML or Markdown",
+        "parameters": [
+          {
+            "name": "collection",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "workflows",
+                "roles",
+                "sops",
+                "companies",
+                "enterprises",
+                "graphs"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Exact catalog ID, including SOP capitalization"
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "json",
+                "yaml",
+                "md"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Same record, snapshot, locale and provenance in each representation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "https://yople.org/schemas/record-v1.json"
+                }
+              },
+              "application/yaml": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown public record or format"
+          }
+        }
+      }
     }
   },
   "components": {

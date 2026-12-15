@@ -1,0 +1,91 @@
+# Export a complete record
+
+Choose **Markdown**, **YAML** or **JSON** on any workflow, role, SOP, company,
+enterprise or graph page. **Copy** puts the selected representation on the
+clipboard. **Download** saves the same bytes. Copy requests the file only when
+you press the button. If clipboard access is unavailable, use Download.
+
+All three formats contain the same public record, sources, content language and
+catalog snapshot. No format executes a workflow or grants approval.
+
+| Format | Use | Round trip |
+| --- | --- | --- |
+| Markdown (`.md`) | Read, discuss or attach a procedure | Preserved through its terminal `yople-record-v1` block |
+| YAML (`.yaml`) | Import into a tool that reads YAML 1.2 | Same JSON values, using explicit quoted strings |
+| JSON (`.json`) | Use a typed client or inspect exact fields | Canonical Record v1 |
+
+The [record schema](https://yople.org/schemas/record-v1.json) describes the portable
+envelope around the existing catalog data. The original record stays under
+`data`; its fields are not renamed or reduced to a common list of steps.
+
+## Read the identifiers
+
+- `schema_version: 1` identifies this record envelope, independently of the product release.
+- `kind` and `id` identify the record. Preserve SOP capitalization, such as `SOP-OPS-02`.
+- `locale` describes the record's content. Selecting a website language does not translate its contents.
+- `snapshot` identifies the complete public catalog used to produce the record.
+- `sha256` identifies the original catalog JSON **file bytes**, including formatting. It is not the digest of the envelope.
+- `provenance` names the original file, source revision when known, record license, notices and contextual references.
+
+An unknown source revision or verification status remains null. The pinned
+org-kit export retains its existing `source_verified: false` flag. A citation
+does not license the cited page for redistribution. Its content and images can
+have different terms from the catalog record.
+
+To verify downloaded representation bytes, use the corresponding entry in
+[the export index](https://yople.org/exports/v1/index.json) or the distribution's
+`SHA256SUMS`. For an offline release, use the index and sums from that same release.
+
+## Public API
+
+Use the singular kind and exact ID. A `format` query parameter takes precedence
+over `Accept`; without it the API negotiates a supported media type and defaults
+to JSON for an absent or wildcard Accept header.
+
+```sh
+curl 'https://api.yople.org/v1/export/graph/harvest-network?format=yaml'
+curl -H 'Accept: text/markdown' 'https://api.yople.org/v1/export/sop/SOP-OPS-02'
+```
+
+The response includes the catalog snapshot, source-record digest, schema version,
+download filename and a representation-specific ETag. HEAD and conditional GET
+work for each format. Invalid or duplicate query parameters return 400, unknown
+records return 404, unsupported Accept preferences return 406, rate limits
+return 429, and unavailable representations return 503. Existing record and
+bundle routes retain their previous response shapes.
+
+The same operation is available in the [Playground](https://yople.org/playground).
+Choose **exportRecord**, fill in kind and ID, then choose a format and press Send.
+The request is not sent when you select the operation. YAML and Markdown
+responses remain plain text, and download with their own extensions.
+
+## Offline ZIP and CLI
+
+Unpack a [released Yople ZIP](https://github.com/sipyourdrink-ltd/yople/releases)
+and run the following commands in its `Yople` directory. Export requires only
+Python's standard library and makes no network request.
+
+```sh
+python3 export_record.py graph harvest-network --format md > harvest-network.md
+python3 export_record.py sop SOP-OPS-02 --format yaml > procedure.yaml
+python3 export_record.py role accounting-analyst --format json > role.json
+```
+
+The CLI checks the source file's digest and the snapshot before rendering. The
+`exports/v1/` directory already contains the same representations for all six
+kinds. A missing record or mismatched digest fails without writing a partial
+record to standard output.
+
+## Limits
+
+Markdown's readable sections are a view. Its terminal fenced JSON block carries
+every field, including dependencies, approval gates, scenarios, schedules and
+provenance. Editing only the readable section does not edit that block. Removing
+or changing the block forfeits the lossless-import guarantee. General Markdown
+is a source document that needs review.
+
+Version 1 uses JSON values with safe integers, UTF-8 strings, a depth limit of 32
+and a 1 MiB document limit. It rejects duplicate JSON keys, nonfinite numbers,
+unpaired surrogates and out-of-range integers. YAML exports use a YAML 1.2 subset
+with quoted strings and no tags, anchors or aliases. TOML and executable JS
+workflow exports are not offered. A JavaScript client can consume JSON directly.

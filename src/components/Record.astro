@@ -1,5 +1,6 @@
 ---
 import {RecordPrompt} from "./QuickStart.jsx";
+import RecordExports from "./RecordExports.jsx";
 import Layout from "../layouts/Layout.astro";
 import {collections} from "../lib/organizations.js";
 const {section, record, title=record.title, description=record.mission, tag} = Astro.props;
@@ -16,6 +17,7 @@ const markdown = "/" + section + "/" + record.id.toLowerCase() + ".md";
     <p class="eyebrow">{tag}</p>
     <h1>{title}</h1>
     <p class="lead">{description}</p>
+    <RecordExports client:load {section} id={record.id}/>
     <RecordPrompt client:load section={section} id={record.id}/>
     <slot/>
   </article>
