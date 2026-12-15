@@ -23,8 +23,9 @@ All original pilot hits remain covered. The historical Atlas ordering and
 original-corpus checks remain separate; shared `search_library` is the parity
 contract for the website, API and both MCP transports.
 
-Times are integer minutes within one fictional day. All timestamps and required
-facts must be supplied. A ready or review result is a local calculation, not
+Minute-based cases use integer minutes within one fictional day. Date and
+recurrence cases use their explicit bounds. All timestamps and required facts
+must be supplied. A ready or review result is a local calculation, not
 proof of a real-world collection or permission to perform an action.
 
 The Story Kit Library company joins an aggregate desk-capacity note with a

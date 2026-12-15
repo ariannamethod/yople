@@ -96,7 +96,7 @@
     ],
     "decision": "original-ideas",
     "record_license": "Apache-2.0",
-    "origin": "Original fictional exercise informed by the snapshot safeguard in Maintainer Runbook, lines 75–81. The project MIT terms cover the referenced documentation. The notice is reproduced in README.md.",
+    "origin": "Original fictional exercise informed by the snapshot safeguard in Maintainer Runbook, lines 75–81. The project MIT terms cover the referenced documentation. The notice is reproduced in shared ATTRIBUTION.md under Snapshot replacement reference.",
     "reference": {
       "repository": "valtterimelkko/Benchmarks",
       "revision": "6dc2e75355b6577e7611f2fa6f7b3cfbf0ae4418",
@@ -136,7 +136,7 @@
     ],
     "decision": "original-ideas",
     "record_license": "Apache-2.0",
-    "origin": "Original fictional exercise informed by Local revision request, lines 3–43. Lune licenses this documentation under CC BY 4.0 where Lune holds the rights. See the pinned license and attribution in README.md.",
+    "origin": "Original fictional exercise informed by Local revision request, lines 3–43. Lune licenses this documentation under CC BY 4.0 where Lune holds the rights. See the pinned license and shared ATTRIBUTION.md under Copy and revision references.",
     "reference": {
       "repository": "Ironspacesy/Lune-AI-Library",
       "revision": "70a119e3ef273d8f91aaea74718f21bdb9dc0629",
