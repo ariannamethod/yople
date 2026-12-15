@@ -123,7 +123,8 @@
       {
         "url": "https://github.com/github/opensource.guide/blob/e7ac98e94600c5eea834f9a026c000d26b28df24/_articles/maintaining-balance-for-open-source-maintainers.md",
         "observed": "2026-12-13T13:49:52.306125+00:00",
-        "sha256": "9259a76eda185b391789d44ffc6cea867070d05476137c86175a70d612d024db"
+        "sha256": "9259a76eda185b391789d44ffc6cea867070d05476137c86175a70d612d024db",
+        "hash_basis": "unknown"
       }
     ],
     "supplement": {
@@ -133,7 +134,8 @@
       "revision": "e7ac98e94600c5eea834f9a026c000d26b28df24",
       "sha256": "6e0f5b32133d60b9e735548db7ab1e20b1f8fccb0f8b52acef66f4526d3cacb2",
       "use_scope": "Evidence metadata and independent analysis only. Human review before any reuse. No upstream instructions included.",
-      "rights_url": "https://github.com/github/opensource.guide/blob/e7ac98e94600c5eea834f9a026c000d26b28df24/LICENSE"
+      "rights_url": "https://github.com/github/opensource.guide/blob/e7ac98e94600c5eea834f9a026c000d26b28df24/LICENSE",
+      "hash_basis": "raw-file"
     }
   },
   "document-branch-conflict": {
@@ -306,7 +308,8 @@
       {
         "url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/book/website/communication/citable/citable-versioning.md",
         "observed": "2026-12-13T13:49:51.402489+00:00",
-        "sha256": "e3d93fe963d770e4dedc9535c96d90d3557138e0f7158e78d3015723f39d9f46"
+        "sha256": "e3d93fe963d770e4dedc9535c96d90d3557138e0f7158e78d3015723f39d9f46",
+        "hash_basis": "unknown"
       }
     ],
     "supplement": {
@@ -316,7 +319,8 @@
       "revision": "c87d68e7b345958453d5752fa01740d7222a1fd4",
       "sha256": "7f52051c986340d0345db7d45e2009af47f50bd664eed323bfcba4671a8f35e9",
       "use_scope": "Evidence metadata and independent analysis only. Human review before any reuse. No upstream instructions included.",
-      "rights_url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/LICENSE.md"
+      "rights_url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/LICENSE.md",
+      "hash_basis": "raw-file"
     }
   },
   "moved-section-links": {
@@ -344,7 +348,8 @@
       {
         "url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/book/website/community-handbook/style/style-crossref.md",
         "observed": "2026-12-13T13:49:51.557950+00:00",
-        "sha256": "08db1eb15444a142338a37993f64c61cd89aa0b4baf8ceaf9040d8b730bd1533"
+        "sha256": "08db1eb15444a142338a37993f64c61cd89aa0b4baf8ceaf9040d8b730bd1533",
+        "hash_basis": "unknown"
       }
     ],
     "supplement": {
@@ -354,7 +359,8 @@
       "revision": "c87d68e7b345958453d5752fa01740d7222a1fd4",
       "sha256": "48fcc9a3ae50679c3427c7a22ac5a6c8d57a9d6bf9edb499ac79bff464a156f8",
       "use_scope": "Evidence metadata and independent analysis only. Human review before any reuse. No upstream instructions included.",
-      "rights_url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/LICENSE.md"
+      "rights_url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/LICENSE.md",
+      "hash_basis": "raw-file"
     }
   },
   "proof-mark-closure": {
@@ -406,7 +412,8 @@
       {
         "url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/book/website/community-handbook/translation/translation-workflow.md",
         "observed": "2026-12-13T13:50:04.386178+00:00",
-        "sha256": "8e10d8d42796db2173c110645e92995f82d272fa8afe225a5c855e8794564754"
+        "sha256": "8e10d8d42796db2173c110645e92995f82d272fa8afe225a5c855e8794564754",
+        "hash_basis": "unknown"
       }
     ],
     "supplement": {
@@ -416,7 +423,8 @@
       "revision": "c87d68e7b345958453d5752fa01740d7222a1fd4",
       "sha256": "d4e376698a58a0250cb0fe9c240bbec8e8cac6813c151a41aef5035096dfbca3",
       "use_scope": "Evidence metadata and independent analysis only. Human review before any reuse. No upstream instructions included.",
-      "rights_url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/LICENSE.md"
+      "rights_url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/LICENSE.md",
+      "hash_basis": "raw-file"
     }
   },
   "print-signature-padding": {
@@ -516,7 +524,8 @@
       {
         "url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/book/website/community-handbook/style/style-figures.md",
         "observed": "2026-12-13T13:49:51.849252+00:00",
-        "sha256": "9e3749be09c98788d2117b8e1f4d13ceb0b5cd8c720598f26cc3389db4e00f72"
+        "sha256": "9e3749be09c98788d2117b8e1f4d13ceb0b5cd8c720598f26cc3389db4e00f72",
+        "hash_basis": "unknown"
       }
     ],
     "supplement": {
@@ -526,7 +535,8 @@
       "revision": "c87d68e7b345958453d5752fa01740d7222a1fd4",
       "sha256": "ca105afad394c557152f8a040b9f372980535ecea449c4ceea3363393f674afe",
       "use_scope": "Evidence metadata and independent analysis only. Human review before any reuse. No upstream instructions included.",
-      "rights_url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/LICENSE.md"
+      "rights_url": "https://github.com/The-Turing-Way/the-turing-way/blob/c87d68e7b345958453d5752fa01740d7222a1fd4/LICENSE.md",
+      "hash_basis": "raw-file"
     }
   },
   "issue-content-rotation": {
