@@ -1,4 +1,6 @@
 """Stage the reviewed mixed community package without changing pinned inputs."""
+import json
+
 import library
 
 
@@ -32,4 +34,7 @@ def stage(root, source):
     existing = {r["id"] for r in organizations["organizations"] + organizations["enterprises"]}
     library.require(all(r["id"] not in existing for r in package["companies"]), "Duplicate community company")
     organizations["organizations"].extend(package["companies"])
-    library.save(root / "organizations.json", organizations)
+    # Organization records retain their established input field order. Sorting
+    # this staged source would change every existing company/enterprise digest.
+    (root / "organizations.json").write_text(
+        json.dumps(organizations, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
