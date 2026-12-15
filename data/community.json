@@ -48,6 +48,7 @@
       "возврат набора",
       "готовность набора",
       "комплектность",
+      "недостающие детали",
       "kit return readiness",
       "missing pieces",
       "возвращенного",
@@ -109,6 +110,7 @@
       "staffed return",
       "окно выдачи",
       "借用时间",
+      "借用时段",
       "окно выдачи набора"
     ],
     "references": [
@@ -163,6 +165,7 @@
     "search_topics": [
       "套件交接",
       "实际领取",
+      "见证领取",
       "借阅核对",
       "kit handoff review",
       "выдача набора",
@@ -666,13 +669,13 @@
     "delta": "The tote must leave with all consumables and the peak quantity of each reusable tool. A one-minute overlap can change the minimum packing list even when the session recipes stay the same.",
     "search_topics": [
       "美术课打包清单",
+      "美术课的打包清单",
       "打包清单",
       "活动物料清单",
       "一次性耗材",
       "工具复用",
       "重复使用",
       "场次重叠",
-      "reusable session packing",
       "art class packing list",
       "overlapping art sessions",
       "consumables and reusable tools",
