@@ -105,13 +105,33 @@ class ImportRecords(unittest.TestCase):
         self.assertEqual(len(report['ir']['steps']), 1)
         self.assertEqual(report['ir']['steps'][0]['source_pointer'], 'line:6')
         self.assertTrue({'line:1', 'line:2', 'line:3', 'line:4'} <= {x['path'] for x in report['losses']})
-        for invalid in (b'# Title\n## Step\n```text\nUnclosed',
+        for invalid in (b'## \n', b'# Title\n## \t\nText', b'# Title\n## Step\n```text\nUnclosed',
                         b'# One\n# Two\n## Step\nRead only.',
                         b'## Step\n# Late title\nRead only.'):
             with self.subTest(raw=invalid), self.assertRaises(ValueError):
                 importer.convert(invalid, 'markdown-headings@1')
         untitled = importer.convert(b'## Step\nRead only.', 'markdown-headings@1')
         self.assertTrue(any('title' in item['reason'] for item in untitled['losses']))
+
+    def test_report_limit_includes_final_newline_before_creating_files(self):
+        overhead = len(importer.encode_report({"text": ""}))
+        report = {"text": "A" * (importer.MAX_BYTES - overhead)}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            accepted = importer.stage(report, root / "accepted")
+            self.assertEqual(accepted.stat().st_size, importer.MAX_BYTES)
+            report["text"] += "A"
+            self.assertEqual(len(importer.canonical(report).encode()), importer.MAX_BYTES)
+            with self.assertRaises(ValueError):
+                importer.stage(report, root / "refused")
+            self.assertFalse((root / "refused").exists())
+            source = root / "large.txt"
+            source.write_bytes(b'1. ' + b'A' * 400_000)
+            result = subprocess.run([sys.executable, "-B", str(ROOT / "import_record.py"),
+                                     str(source), "--adapter", "numbered-prompt@1"], capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(result.stdout)
+            self.assertNotIn(b"Traceback", result.stderr)
 
     @unittest.skipUnless(os.name == "posix", "POSIX access permissions")
     def test_staging_refuses_shared_existing_locations_without_chmod(self):

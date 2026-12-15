@@ -150,6 +150,8 @@ def markdown_headings(raw):
             title = line[2:].strip()
             continue
         if fence is None and line.startswith("## "):
+            if not line[3:].strip():
+                raise ValueError("Step headings must have nonblank labels")
             current = {"id": f"step-{len(steps) + 1}", "label": line[3:].strip(), "text": "",
                        "source_pointer": f"line:{i}", "depends_on": []}
             steps.append(current)
@@ -191,13 +193,20 @@ def convert(raw, adapter):
               "publication": "disabled", **result}
     # The same bounded JSON contract applies to the report; pathological source
     # metadata cannot turn a small input into an unbounded staging artifact.
-    parse_json(canonical(report))
+    encode_report(report)
     return report
+
+
+def encode_report(report):
+    """Bound the exact bytes written to a report, including its final newline."""
+    encoded = (canonical(report) + "\n").encode()
+    parse_json(encoded)
+    return encoded
 
 
 def stage(report, directory):
     """Content-addressed, idempotent staging; never replace another report."""
-    encoded = (canonical(report) + "\n").encode()
+    encoded = encode_report(report)
     folder = Path(directory).absolute()
     if any(p.is_symlink() for p in (folder, *folder.parents)):
         raise ValueError("Staging directory must not contain symlinks")
@@ -233,7 +242,7 @@ def main():
         if args.staging:
             print(stage(report, args.staging))
         else:
-            sys.stdout.buffer.write((canonical(report) + "\n").encode())
+            sys.stdout.buffer.write(encode_report(report))
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.exit(2, "Import failed: " + str(exc) + "\n")
 

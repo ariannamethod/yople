@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import test from "node:test";
 import worker from "../build/api.mjs";
+import {createPlayground, makeRequest, operations} from "../src/lib/playground/core.mjs";
 const library=JSON.parse(readFileSync("dist/library.json"));
 const env={RATE:{limit:async()=>({success:true})}};
 const get=(path,headers={},method="GET")=>worker.fetch(new Request("https://api.yople.org"+path,
@@ -36,4 +37,40 @@ test("Format selection, representation validators, HEAD and bounded errors",asyn
     assert.equal((await get(path+suffix)).status,400,suffix);
   for(const unknown of ["/v1/export/answer/hidden","/v1/export/workflow/missing","/v1/export/sop/sop-ops-02"])
     assert.equal((await get(unknown)).status,404,unknown);
+});
+
+test("Playground opens real JSON, YAML and Markdown exports for every public kind",async()=>{
+  const op=operations.find(item=>item.id==="exportRecord");
+  const pg=createPlayground({fetchImpl:(url,init)=>{
+    const request=new Request(url,init);
+    request.headers.set("CF-Connecting-IP","192.0.2.19");
+    return worker.fetch(request,env);
+  }});
+  for(const kind of new Set(library.records.map(row=>row.kind))) {
+    const row=library.records.find(item=>item.kind===kind);
+    for(const format of ["json","yaml","md"]) {
+      pg.replace(makeRequest(op,{pathParams:{kind,id:row.id},query:[{name:"format",value:format}]}));
+      await pg.run();
+      const response=pg.getSnapshot().response;
+      assert.equal(response.status,200);
+      assert.equal(response.parseError,"",`${kind} ${format}`);
+      assert.equal(response.text,readFileSync("dist/exports/v1/"+row.path.slice(0,-5)+"."+format,"utf8"));
+      if(format==="json") assert.equal(response.json.id,row.id);
+    }
+  }
+});
+
+test("Playground refuses invalid constants and kinds in portable JSON",async()=>{
+  const original=JSON.parse(await (await get("/v1/export/workflow/kit-return-readiness?format=json")).text());
+  const op=operations.find(item=>item.id==="exportRecord");
+  for(const patch of [{schema_version:2},{schema_version:true},{mode:"execute"},{kind:"answer"},
+                      {provenance:{...original.provenance,hash_basis:"envelope"}}]) {
+    const pg=createPlayground({fetchImpl:async()=>Response.json({...original,...patch})});
+    pg.replace(makeRequest(op,{pathParams:{kind:"workflow",id:original.id},query:[{name:"format",value:"json"}]}));
+    await pg.run();
+    const response=pg.getSnapshot().response;
+    assert.equal(response.status,200);
+    assert.equal(response.json,null);
+    assert.match(response.parseError,/expected Yople format/);
+  }
 });
