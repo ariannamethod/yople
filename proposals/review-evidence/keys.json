@@ -1,0 +1,14 @@
+{
+  "dashboard-replacement-quorum": {
+    "check": "Keep S7. The first S8 set has two distinct successes, A and B, so it falls one short. A, B and C meet both conditions for review. A, C and D still lack required B, so hold S8 even with three successes.",
+    "gap": "Retries can inflate the receipt count. A full count can also hide a missing required feed. Neither test certifies freshness."
+  },
+  "copy-retention-completeness": {
+    "check": "Hold C9 without the end signal. With explicit exhaustion, three items fit the cap and 4 seconds is below 5. On 2028-02-29 the complete receipt is due for human review. On 2028-02-28 it remains pending. Keep all copies.",
+    "gap": "A count equal to the cap can describe a truncated inventory. A review date supplies no evidence of completeness or permission to delete."
+  },
+  "protected-ripple-edit-review": {
+    "check": "The 41-frame replacement shifts the later clips by +11. A becomes [30,71), B [86,106) and C [161,181). C enters protected frame 180, so hold R5 unchanged. At +10, A [30,70), B [85,105) and C [160,180) clear the spans for review. L never moves.",
+    "gap": "Testing only the replacement misses a later collision. Moving the protected spans along with the clips would hide it too."
+  }
+}

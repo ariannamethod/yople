@@ -1,0 +1,99 @@
+{
+  "dashboard-replacement-quorum": {
+    "case": {
+      "status": "hold",
+      "preserve": "S7",
+      "candidate": "S8",
+      "successful": [
+        "A",
+        "B"
+      ],
+      "duplicates": 1,
+      "missing_required": [],
+      "shortfall": 1
+    },
+    "control": {
+      "status": "review",
+      "preserve": "S7",
+      "candidate": "S8",
+      "successful": [
+        "A",
+        "B",
+        "C"
+      ],
+      "duplicates": 0,
+      "missing_required": [],
+      "shortfall": 0
+    }
+  },
+  "copy-retention-completeness": {
+    "case": {
+      "status": "hold"
+    },
+    "control": {
+      "status": "review",
+      "timing": "due",
+      "copy": "C9",
+      "dated": "2028-02-24",
+      "due_on": "2028-02-29",
+      "as_of": "2028-02-29",
+      "count": 3
+    }
+  },
+  "protected-ripple-edit-review": {
+    "case": {
+      "status": "hold",
+      "cut": "R5",
+      "sequence": "T2",
+      "track": "V1",
+      "fps": 25,
+      "delta_frames": 11,
+      "projected": [
+        [
+          "A",
+          30,
+          71
+        ],
+        [
+          "B",
+          86,
+          106
+        ],
+        [
+          "C",
+          161,
+          181
+        ]
+      ],
+      "conflicts": [
+        "C"
+      ]
+    },
+    "control": {
+      "status": "review",
+      "cut": "R5",
+      "sequence": "T2",
+      "track": "V1",
+      "fps": 25,
+      "delta_frames": 10,
+      "projected": [
+        [
+          "A",
+          30,
+          70
+        ],
+        [
+          "B",
+          85,
+          105
+        ],
+        [
+          "C",
+          160,
+          180
+        ]
+      ],
+      "conflicts": []
+    }
+  }
+}
