@@ -189,6 +189,8 @@ completion predicates are not executable or enforceable. The report preserves
 provenance and field losses. An inline vocabulary avoids a remote context fetch.
 RDFLib is a tested reader; search rich-result eligibility is not promised.
 BPMN, Arazzo, CWL and Serverless Workflow adapters remain unimplemented.
+See [workflow standards and limits](standards.md) for the semantic comparison,
+tested sources and client checks.
 
 ## Limits
 
