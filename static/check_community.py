@@ -3,6 +3,13 @@ import json
 from pathlib import Path
 import re
 
+if __package__:
+    from . import check_service_signals, check_review_evidence, check_everyday_planning
+else:
+    import check_service_signals, check_review_evidence, check_everyday_planning
+
+SUPPLEMENTS = (check_service_signals, check_review_evidence, check_everyday_planning)
+
 
 def identifier(value):
     return isinstance(value, str) and bool(re.fullmatch(r"[A-Za-z0-9-]{1,32}", value))
@@ -28,6 +35,9 @@ def evaluate(workflow, row):
     hold = {"status": "hold"}
     if not isinstance(row, dict) or row.get("fictional") is not True:
         return hold
+    for package in SUPPLEMENTS:
+        if workflow in package.IDS:
+            return package.evaluate(workflow, row)
     if workflow == "kit-return-readiness":
         if not fields(row, "fictional kit reservation expected_pieces returned_pieces return_event turnaround_minutes"):
             return hold

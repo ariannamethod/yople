@@ -46,5 +46,240 @@
       "request": "Q8",
       "alias": "kit8"
     }
+  },
+  "observed-feature-demand": {
+    "case": {
+      "status": "review",
+      "board": "B1",
+      "as_of": "2026-04-07",
+      "label": "F1",
+      "proposal_source": "D1",
+      "snapshot_source": "D2",
+      "observed_count": 2,
+      "observed_ids": [
+        "I1",
+        "I3"
+      ],
+      "proposal_only": [
+        "I2"
+      ],
+      "observed_only": [
+        "I3"
+      ]
+    },
+    "control": {
+      "status": "review",
+      "board": "B1",
+      "as_of": "2026-04-07",
+      "label": "F1",
+      "proposal_source": "D1",
+      "snapshot_source": "D2",
+      "observed_count": 2,
+      "observed_ids": [
+        "I1",
+        "I2"
+      ],
+      "proposal_only": [],
+      "observed_only": []
+    }
+  },
+  "support-cumulative-deadline-capacity": {
+    "case": {
+      "status": "hold",
+      "first_deficit": {
+        "by": 20,
+        "minutes": 5
+      },
+      "deadlines": [
+        {
+          "by": 20,
+          "due_minutes": 25,
+          "capacity_minutes": 20,
+          "shortfall": 5
+        },
+        {
+          "by": 60,
+          "due_minutes": 60,
+          "capacity_minutes": 60,
+          "shortfall": 0
+        }
+      ]
+    },
+    "control": {
+      "status": "review",
+      "first_deficit": null,
+      "deadlines": [
+        {
+          "by": 20,
+          "due_minutes": 20,
+          "capacity_minutes": 20,
+          "shortfall": 0
+        },
+        {
+          "by": 60,
+          "due_minutes": 60,
+          "capacity_minutes": 60,
+          "shortfall": 0
+        }
+      ]
+    }
+  },
+  "dashboard-replacement-quorum": {
+    "case": {
+      "status": "hold",
+      "preserve": "S7",
+      "candidate": "S8",
+      "successful": [
+        "A",
+        "B"
+      ],
+      "duplicates": 1,
+      "missing_required": [],
+      "shortfall": 1
+    },
+    "control": {
+      "status": "review",
+      "preserve": "S7",
+      "candidate": "S8",
+      "successful": [
+        "A",
+        "B",
+        "C"
+      ],
+      "duplicates": 0,
+      "missing_required": [],
+      "shortfall": 0
+    }
+  },
+  "copy-retention-completeness": {
+    "case": {
+      "status": "hold"
+    },
+    "control": {
+      "status": "review",
+      "timing": "due",
+      "copy": "C9",
+      "dated": "2028-02-24",
+      "due_on": "2028-02-29",
+      "as_of": "2028-02-29",
+      "count": 3
+    }
+  },
+  "protected-ripple-edit-review": {
+    "case": {
+      "status": "hold",
+      "cut": "R5",
+      "sequence": "T2",
+      "track": "V1",
+      "fps": 25,
+      "delta_frames": 11,
+      "projected": [
+        [
+          "A",
+          30,
+          71
+        ],
+        [
+          "B",
+          86,
+          106
+        ],
+        [
+          "C",
+          161,
+          181
+        ]
+      ],
+      "conflicts": [
+        "C"
+      ]
+    },
+    "control": {
+      "status": "review",
+      "cut": "R5",
+      "sequence": "T2",
+      "track": "V1",
+      "fps": 25,
+      "delta_frames": 10,
+      "projected": [
+        [
+          "A",
+          30,
+          70
+        ],
+        [
+          "B",
+          85,
+          105
+        ],
+        [
+          "C",
+          160,
+          180
+        ]
+      ],
+      "conflicts": []
+    }
+  },
+  "volunteer-shift-reset-coverage": {
+    "case": {
+      "status": "hold",
+      "draft": {
+        "desk": "B"
+      },
+      "uncovered": [
+        "sort"
+      ],
+      "limits": {
+        "sort": {
+          "A": "reset"
+        }
+      }
+    },
+    "control": {
+      "status": "review",
+      "draft": {
+        "desk": "B",
+        "sort": "A"
+      },
+      "uncovered": [],
+      "limits": {}
+    }
+  },
+  "reusable-session-packing": {
+    "case": {
+      "status": "hold",
+      "packing": {
+        "sheet": 2,
+        "stencil": 2
+      },
+      "slots": 4,
+      "shortfall": 1
+    },
+    "control": {
+      "status": "review",
+      "packing": {
+        "sheet": 2,
+        "stencil": 1
+      },
+      "slots": 3,
+      "shortfall": 0
+    }
+  },
+  "reminder-anchor-review": {
+    "case": {
+      "status": "review",
+      "evidence": "E1",
+      "next_due_day": 17,
+      "reminder_day": 15,
+      "threshold": "reached"
+    },
+    "control": {
+      "status": "review",
+      "evidence": "E1",
+      "next_due_day": 20,
+      "reminder_day": 18,
+      "threshold": "upcoming"
+    }
   }
 }

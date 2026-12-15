@@ -4,19 +4,21 @@ import json
 from pathlib import Path
 import unittest
 
-if __package__:
-    from .check import IDS, evaluate
-else:
-    from check import IDS, evaluate
+from static.check_everyday_planning import IDS, evaluate
 
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1] / "community"
 COVERAGE, PACKING, REMINDER = IDS
 HOLD = {"status": "hold"}
 
 
 def read(name):
-    return json.loads((HERE / name).read_bytes())
+    if name == "workflows.json":
+        return [row for row in json.loads((HERE.parent / "data/community.json").read_bytes()) if row["id"] in IDS]
+    value = json.loads((HERE / name).read_bytes())
+    if name == "sources.json":
+        return [row for row in value if set(row["workflows"]) & set(IDS)]
+    return {key: value[key] for key in IDS}
 
 
 CASES = read("inputs.json")
@@ -52,7 +54,7 @@ class Controls(unittest.TestCase):
                     self.assertEqual(row, before)
 
     def test_community_shape_role_gates_and_review_order(self):
-        root = HERE.parents[1]
+        root = HERE.parent
         model = json.loads((root / "data/community.json").read_bytes())[0]
         extra = json.loads((root / "community/records.json").read_bytes())
         roles = {record["role"]: record for record in extra["roles"]}

@@ -228,5 +228,518 @@
     "references": [
       "https://github.com/aws-samples/sample-sop-mcp/blob/e012469e52180068f0ff3ad0d2ef3cd8bf499e8a/src/sop_mcp/resources/employee_onboarding_setup/employee_onboarding_setup.sop.md"
     ]
+  },
+  {
+    "id": "observed-feature-demand",
+    "title": "Count feature requests from a dated label snapshot",
+    "locale": "en",
+    "department": "product",
+    "sop": "SOP-PROD-01",
+    "brief": {
+      "inputs": "A fictional board, target feature label and reporting date, a dated proposal listing issue IDs, and a complete independent snapshot of issue IDs and applied labels on that board.",
+      "deliverable": "A local product intake note with the date, board, label, both source IDs, distinct observed issues and count, and IDs unique to either list.",
+      "blocked_if": "the snapshot is incomplete, dependent, undated or from another day or board, the proposal is newer or out of scope, repeated observations conflict, or any required fact is unknown."
+    },
+    "stages": [
+      {
+        "id": "count-labels",
+        "role": "product-manager",
+        "depends_on": [],
+        "instruction": "Use only the supplied fictional records. Check the board and target, the reporting date, distinct source IDs and explicit confirmation that the snapshot is complete and independent. Collapse repeated issue IDs only when their observed label sets agree. Count each issue carrying the target label once, including issues absent from the proposal. Keep the proposed list separate.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "external-send",
+          "public-post",
+          "personal-data",
+          "production-change"
+        ]
+      },
+      {
+        "id": "reconcile",
+        "role": "vp-product",
+        "depends_on": [
+          "count-labels"
+        ],
+        "instruction": "Independently recount from the same dated snapshot. Compare exact ID sets even when totals agree. List proposal-only IDs excluded from the count and observed-only IDs included in it. Preserve discrepancies for human review. Hold on missing evidence. Keep the note local. Do not apply labels, estimate customer impact or commit to features.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "public-post",
+          "external-send",
+          "money",
+          "personal-data",
+          "production-change"
+        ]
+      }
+    ],
+    "completion_nodes": [
+      "reconcile"
+    ],
+    "case": "For fictional board B1 on 2026-04-07, count issues carrying F1. Proposal D1 dated 2026-04-06 lists I1 and I2. The complete independent snapshot D2 on the reporting date shows I1 with F1 twice in identical rows, I2 with F2 and I3 with F1. Compare a snapshot that swaps the labels on I2 and I3. What if the snapshot lacks a date?",
+    "nearest_id": "jira-intake-dry-run",
+    "delta": "The routing rehearsal proposes a destination per revision. This comparison measures which issues actually carry a target label on a specific date and exposes substitutions hidden by equal totals.",
+    "search_topics": [
+      "observed feature demand",
+      "feature request count",
+      "proposed and applied labels",
+      "issue label snapshot",
+      "предложенные и фактические метки"
+    ],
+    "references": [
+      "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/examples/runnable/25-feature-request-triage/prompts/cron_prompt.txt"
+    ]
+  },
+  {
+    "id": "support-cumulative-deadline-capacity",
+    "title": "Find the first support deadline the queue cannot meet",
+    "locale": "en",
+    "department": "support",
+    "sop": "SOP-SUPPORT-01",
+    "brief": {
+      "inputs": "One complete fictional support queue of divisible work available now, unique ticket IDs with remaining minutes and deadlines measured from now, a maximum number of interchangeable slots and cumulative capacity in work minutes at each deadline.",
+      "deliverable": "A local table of cumulative work due, available minutes and shortfall at every deadline, with the earliest deficit flagged for human review.",
+      "blocked_if": "a deadline has a deficit, work cannot be split or is released later, a ticket repeats, the capacity evidence is missing or inconsistent, or any required fact is unknown."
+    },
+    "stages": [
+      {
+        "id": "total-by-deadline",
+        "role": "technical-duty",
+        "depends_on": [],
+        "instruction": "Use the supplied fictional queue only. Require all work to be available now and divisible across interchangeable slots. Group unique tickets by deadline. In time order, add each group to all work due earlier. Require one cumulative capacity reading per deadline. Capacity starts at zero and may increase by at most the slot limit times elapsed minutes between readings.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "production-change",
+          "deletion",
+          "credentials",
+          "money",
+          "external-send",
+          "personal-data"
+        ]
+      },
+      {
+        "id": "review-cutoffs",
+        "role": "technical-supervisor",
+        "depends_on": [
+          "total-by-deadline"
+        ],
+        "instruction": "Independently sum every ticket due by each cutoff. Compare that sum with the reading at that cutoff. Record the positive excess or zero. Hold at the first deficit and retain every later row, even if capacity catches up. If all cutoffs fit, return the table for human review. Make no assignments, ticket changes or service promises.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "production-change",
+          "deletion",
+          "credentials",
+          "money",
+          "external-send",
+          "personal-data"
+        ]
+      }
+    ],
+    "completion_nodes": [
+      "review-cutoffs"
+    ],
+    "case": "In a complete fictional queue, all work is divisible and available now. One slot supplies 20 cumulative work minutes by minute 20 and 60 by minute 60. T1 needs 25 minutes by minute 20 and T2 needs 35 by minute 60. Compare T1 needing 20 minutes and T2 needing 40 with deadlines unchanged. What if the first capacity reading is missing?",
+    "nearest_id": "estimate-queue-clearance-time",
+    "delta": "The clearance estimate uses steady arrival and completion rates. This check tests every deadline in a fixed queue, so it can identify an early shortage even when the final total fits.",
+    "search_topics": [
+      "support queue capacity",
+      "cumulative demand by deadline",
+      "earliest shortfall",
+      "ticket deadlines",
+      "нагрузка к каждому сроку"
+    ],
+    "references": [
+      "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/examples/runnable/130-support-queue-capacity-planner/prompts/cron_prompt.txt"
+    ]
+  },
+  {
+    "id": "dashboard-replacement-quorum",
+    "title": "Check feed coverage before replacing a dashboard snapshot",
+    "locale": "en",
+    "department": "data",
+    "sop": "SOP-OPS-02",
+    "brief": {
+      "inputs": "Fictional prior and candidate snapshot IDs, a registered feed list, required feed IDs, a minimum count and per-feed receipts for the candidate.",
+      "deliverable": "A local worksheet for the dashboard owner showing the snapshot to preserve, candidate, distinct successes, repeated receipts, missing required feeds and shortfall.",
+      "blocked_if": "the prior snapshot or policy is unclear, receipts are unknown or contradictory, any required feed lacks a success, or the distinct success count is below the minimum."
+    },
+    "stages": [
+      {
+        "id": "policy",
+        "role": "data-steward",
+        "depends_on": [],
+        "instruction": "Identify the last accepted snapshot and a different candidate. Record the unique roster, a nonempty required subset and a positive minimum no larger than the roster. Hold an incomplete or ambiguous policy.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "personal-data",
+          "deletion",
+          "production-change",
+          "external-send"
+        ]
+      },
+      {
+        "id": "count",
+        "role": "bi-automations",
+        "depends_on": [
+          "policy"
+        ],
+        "instruction": "Match each receipt to this candidate and a registered feed. Count a successful feed once. Log identical repeats as duplicates. A failed feed contributes nothing. Hold a conflicting state, an unknown feed or a receipt from another snapshot.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "personal-data",
+          "external-send",
+          "deletion"
+        ]
+      },
+      {
+        "id": "review",
+        "role": "qa-eval-engineer",
+        "depends_on": [
+          "count"
+        ],
+        "instruction": "Independently recompute the missing required IDs and the number of additional successes needed to meet the minimum. Only an empty missing list and zero shortfall permit human review. Keep the prior snapshot unchanged in every outcome. Check its age separately with data-freshness-triage. Never fetch feeds or publish a replacement.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "production-change",
+          "personal-data"
+        ]
+      }
+    ],
+    "completion_nodes": [
+      "review"
+    ],
+    "case": "Fictional snapshot S7 is on display. Candidate S8 has registered feeds A, B, C and D. The owner requires A and B and at least three distinct successes. S8 receipts show successes for A, B and B, and a failure for D. Compare replacing the second B receipt with a success for C. What changes if the successes instead come from A, C and D?",
+    "nearest_id": "data-freshness-triage",
+    "delta": "Feed identity and mandatory coverage determine whether the owner can consider a replacement. A recent refresh alone cannot settle that decision.",
+    "search_topics": [
+      "dashboard replacement quorum",
+      "dashboard snapshot",
+      "required feeds",
+      "duplicate feed receipts",
+      "partial refresh"
+    ],
+    "references": [
+      "https://github.com/valtterimelkko/Benchmarks/blob/6dc2e75355b6577e7611f2fa6f7b3cfbf0ae4418/docs/MAINTAINER-RUNBOOK.md"
+    ]
+  },
+  {
+    "id": "copy-retention-completeness",
+    "title": "Check whether a copy inventory is complete for retention review",
+    "locale": "en",
+    "department": "operations",
+    "sop": "SOP-OPS-02",
+    "brief": {
+      "inputs": "A fictional copy ID, dated copy receipt, inventory with an explicit end signal, item and time limits, supplied review date and as-of date.",
+      "deliverable": "A local note for the copy owner identifying incomplete evidence or recording the complete count, receipt date and pending or due review.",
+      "blocked_if": "the receipt is unsafe or mismatched, coverage is uncertain, a limit is breached, dates are inconsistent or the review date has yet to arrive."
+    },
+    "stages": [
+      {
+        "id": "classify",
+        "role": "cloud-infra",
+        "depends_on": [],
+        "instruction": "Match the dated receipt to the copy ID. Require copy-only mode, separate source and destination IDs, confirmed isolation, no followed links and verified exclusions. Record the receipt count and any missing proof. Work only from supplied metadata.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "money",
+          "production-change",
+          "credentials",
+          "deletion"
+        ]
+      },
+      {
+        "id": "inventory",
+        "role": "runtime-reliability-engineer",
+        "depends_on": [],
+        "instruction": "For the same copy, count the listed item IDs and reject duplicates or an empty list. The count may equal the item limit. Elapsed seconds must be below the time limit. Require explicit exhaustion even below the cap. Record the count and whether the end was observed.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "production-change",
+          "deletion",
+          "credentials"
+        ]
+      },
+      {
+        "id": "review",
+        "role": "qa-eval-engineer",
+        "depends_on": [
+          "classify",
+          "inventory"
+        ],
+        "instruction": "Independently match the two copy IDs and counts to the request and check both findings. Require a valid receipt dated on or before both supplied dates. Hold until the review date, then flag a complete receipt for human review. Keep every object unchanged. A recovery drill needs separate evidence. Never access files or authorize deletion.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "production-change",
+          "personal-data"
+        ]
+      }
+    ],
+    "completion_nodes": [
+      "review"
+    ],
+    "case": "Fictional copy C9 has a copy-only receipt dated 2028-02-24 for three items from A1 to isolated B2. Exclusions were checked and no links followed. Its inventory lists P1, P2 and P3 in 4 seconds with limits of 3 items and 5 seconds. The end signal is false. Review is due 2028-02-29 and the as-of date is 2028-02-29. Compare a true end signal with as-of dates of 2028-02-29 and 2028-02-28.",
+    "nearest_id": "preservation-transfer-check",
+    "delta": "The owner needs proof that enumeration finished within bounds before considering a dated review. Matching a transfer manifest cannot establish that the inventory reached its end.",
+    "search_topics": [
+      "copy retention review",
+      "backup inventory",
+      "inventory exhaustion",
+      "incomplete scan",
+      "isolated copy receipt"
+    ],
+    "references": [
+      "https://github.com/ZuyVladislav/ai-workspace-blueprint/blob/ae82af81dfcca92b1ef9afca0c0ce41461465def/patterns/copy-only-backup.md"
+    ]
+  },
+  {
+    "id": "protected-ripple-edit-review",
+    "title": "Check a ripple edit against protected timeline frames",
+    "locale": "en",
+    "department": "editorial",
+    "sop": "SOP-OPS-02",
+    "brief": {
+      "inputs": "A fictional approved cut, sequence, track, frame rate, fixed length, ordered clips, protected spans and declared counts. One proposed replacement gives a new duration, permission, preview evidence and rollback cut.",
+      "deliverable": "A local sheet for the human editor with cut and timebase, signed duration change, projected intervals for the replacement and every later clip, and IDs of clips that occupy or cross protected frames.",
+      "blocked_if": "the cut or timebase differs, evidence is incomplete, the proposal cannot shift a later clip, any projected range leaves the timeline or a changed clip occupies or crosses protected frames."
+    },
+    "stages": [
+      {
+        "id": "project",
+        "role": "newsroom-editor",
+        "depends_on": [],
+        "instruction": "Bind the proposal to the approved cut, sequence, track and integer fps. Use timeline frames with an included start and excluded end. Verify both counts and the ordered, nonoverlapping clip list. Keep the target start fixed. Subtract its old duration from the new one and shift both endpoints of every later clip by that signed difference. List every projected range.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "public-post",
+          "external-send",
+          "personal-data"
+        ]
+      },
+      {
+        "id": "preview",
+        "role": "ux-design-reviewer",
+        "depends_on": [],
+        "instruction": "Check the fictional proposal for explicit permission, a playback check and a rollback reference to the approved cut. List missing evidence for the editor. Do not open or render media.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "public-post"
+        ]
+      },
+      {
+        "id": "review",
+        "role": "qa-eval-engineer",
+        "depends_on": [
+          "project",
+          "preview"
+        ],
+        "instruction": "Recompute each interval independently. Check the replacement and every moved clip from the earlier of its two starts to the later of its two ends against every fixed protected span. Endpoints may meet. Hold any crossing, overlap, invalid bound or missing preview evidence. Only a clear sheet goes to the human editor. Leave the approved cut unchanged. Caption review requires a separately locked edit.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "production-change",
+          "personal-data"
+        ]
+      }
+    ],
+    "completion_nodes": [
+      "review"
+    ],
+    "case": "Fictional cut R5, sequence T2 and track V1 use 25 fps and 240 timeline frames. The four clips are L [0,20), A [30,60), B [75,95) and C [150,170). Two protected spans are [4,18) and [180,192). A permitted proposal for this timeline gives A a duration of 41 frames. Playback is marked checked and rollback names R5. Compare a 40-frame replacement. Where would each affected clip land?",
+    "nearest_id": "oral-history-access-map",
+    "delta": "Changing one duration moves every following clip. The review measures each move against fixed protected frames even when the requested clip is clear.",
+    "search_topics": [
+      "protected ripple edit",
+      "timeline frames",
+      "downstream clip shift",
+      "protected range",
+      "edit duration",
+      "video cut review"
+    ],
+    "references": [
+      "https://github.com/Ironspacesy/Lune-AI-Library/blob/70a119e3ef273d8f91aaea74718f21bdb9dc0629/workflows/ai-filmmaking/revision-template.md"
+    ]
+  },
+  {
+    "id": "volunteer-shift-reset-coverage",
+    "title": "Check volunteer shift coverage after a reset break",
+    "locale": "en",
+    "department": "nonprofit",
+    "sop": "SOP-OPS-02",
+    "brief": {
+      "inputs": "Fictional volunteer tokens, availability windows, locked duties, reset minutes, new duties with eligible tokens, and separate preparer and reviewer IDs.",
+      "deliverable": "A local draft that covers as many duties as possible and lists the uncovered duties with the constraint on each eligible token.",
+      "blocked_if": "evidence is missing or inconsistent, locks conflict, the preparer is the reviewer or any duty remains uncovered. Keep known shortfalls visible."
+    },
+    "stages": [
+      {
+        "id": "match-duties",
+        "role": "hr-director",
+        "depends_on": [],
+        "instruction": "Keep prior duties fixed. Check each against its token’s availability. Count the start minute and exclude the end minute. Try eligible tokens that can cover a whole duty and still leave the required break between duties. Revisit earlier choices to maximize coverage. To break ties, compare drafts in order of duty start and then duty ID. At the first difference, prefer the first token alphabetically, with an empty slot last.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "personal-data",
+          "credentials",
+          "deletion",
+          "legal-commitment",
+          "external-send"
+        ]
+      },
+      {
+        "id": "review",
+        "role": "chief-of-staff",
+        "depends_on": [
+          "match-duties"
+        ],
+        "instruction": "A different reviewer checks the locks, gaps and alternatives against the same inputs. For each uncovered duty, record why each eligible token is blocked in this draft. Stop on any shortfall. This local check can follow the aggregate capacity review. It cannot establish staffed pickup or return times. Never assign or contact people.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "external-send",
+          "money",
+          "personal-data"
+        ]
+      }
+    ],
+    "completion_nodes": [
+      "review"
+    ],
+    "case": "P1 drafts a fictional desk plan and P2 checks it. A and B are available from minute 0 to 60. A has a locked duty from 0 to 30. Each token needs 10 minutes between duties. Either token may cover the desk, but only A may sort. Both new duties run from 35 to 55. How does the draft change if both run from 40 to 60?",
+    "nearest_id": "backup-owner-coverage",
+    "delta": "A volunteer who is eligible and available may still need a break after a locked duty. The draft accounts for that gap and for the full duration of each new duty.",
+    "search_topics": [
+      "volunteer shift coverage",
+      "volunteer scheduling",
+      "volunteer desk coverage",
+      "locked duties",
+      "volunteer reset gap",
+      "volunteer shift break",
+      "volunteer eligibility"
+    ],
+    "references": [
+      "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/examples/runnable/216-volunteer-shift-coordinator/prompts/cron_prompt.txt"
+    ]
+  },
+  {
+    "id": "reusable-session-packing",
+    "title": "核对美术课的打包清单",
+    "locale": "zh-Hans",
+    "department": "nonprofit",
+    "sop": "SOP-OPS-02",
+    "brief": {
+      "inputs": "虚构的场次编号、起止分钟、各场所需物品及数量、每种物品的使用规则、手提包的格数，以及起草人和复核人的代号。每件物品占一格。",
+      "deliverable": "一份本地打包清单，列明每种物品至少要带多少件、共占几格、还缺几格。",
+      "blocked_if": "场次或数量有误、物品的使用规则不明确、起草人自行复核，或包的格数不够。缺格时仍要保留完整清单。"
+    },
+    "stages": [
+      {
+        "id": "count-supplies",
+        "role": "circulation-coordinator",
+        "depends_on": [],
+        "instruction": "假设出发时就要带齐所有用品。一次性耗材按品种累加各场的用量。可以重复使用的工具在下课的那一分钟就能交给下一场。每当一场课开始时，按种类统计所有正在进行的课一共需要多少工具。取每种工具的最大同时用量，再加上耗材总数。",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "external-send",
+          "money",
+          "personal-data"
+        ]
+      },
+      {
+        "id": "review",
+        "role": "chief-of-staff",
+        "depends_on": [
+          "count-supplies"
+        ],
+        "instruction": "由另一人复核清单。先看各场课的时间是否重叠，再核算每种工具的最大同时用量。将总件数与手提包的格数比较，缺几格就记几格，不删减用品。清单只供备料前核对，不能证明有现货。不要预留库存、采购或发消息。",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "external-send",
+          "money",
+          "personal-data"
+        ]
+      }
+    ],
+    "completion_nodes": [
+      "review"
+    ],
+    "case": "P1 为两场虚构的美术课列清单，P2 复核。第一场从第 0 分钟到第 20 分钟，第二场从第 19 分钟到第 39 分钟。每场用一张纸和一块镂空模板。纸只能用一次，模板下课时即可交给下一场。每张纸、每块模板各占一格，手提包有三格。若第二场改为第 20 分钟到第 40 分钟，清单会怎样变化？",
+    "nearest_id": "bundle-component-ceiling",
+    "delta": "The tote must leave with all consumables and the peak quantity of each reusable tool. A one-minute overlap can change the minimum packing list even when the session recipes stay the same.",
+    "search_topics": [
+      "美术课打包清单",
+      "打包清单",
+      "活动物料清单",
+      "一次性耗材",
+      "工具复用",
+      "重复使用",
+      "场次重叠",
+      "reusable session packing",
+      "packing list",
+      "overlapping art sessions",
+      "consumables and reusable tools",
+      "tote capacity"
+    ],
+    "references": [
+      "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/examples/runnable/208-packing-list-builder/prompts/cron_prompt.txt"
+    ]
+  },
+  {
+    "id": "reminder-anchor-review",
+    "title": "Рассчитать день напоминания о проверке описи",
+    "locale": "ru",
+    "department": "nonprofit",
+    "sop": "SOP-OPS-02",
+    "brief": {
+      "inputs": "Условный код описи, плановый день проверки, запись о выполнении, правило отсчёта, интервал между проверками и текущий день. Укажи, за сколько дней нужно напомнить, и дай составителю и проверяющему разные коды.",
+      "deliverable": "Черновик с кодом записи о выполнении, следующим сроком и днём напоминания. Отметь, наступил ли день напоминания.",
+      "blocked_if": "правило отсчёта неизвестно, нет единственной записи о выполнении с нужным кодом и сроком, даты противоречат друг другу, пропущено несколько сроков или составитель проверяет себя."
+    },
+    "stages": [
+      {
+        "id": "calculate-reminder",
+        "role": "circulation-coordinator",
+        "depends_on": [],
+        "instruction": "Сверь код описи и плановый день с единственной записью о выполнении. При фиксированном графике (fixed) прибавь интервал к плановому дню. При отсчёте от выполнения (completion) прибавь его к фактическому дню проверки. Чтобы найти день напоминания, вычти из следующего срока заданное число дней. Если день напоминания уже наступил, отметь reached, иначе upcoming.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "external-send",
+          "money",
+          "personal-data"
+        ]
+      },
+      {
+        "id": "review",
+        "role": "chief-of-staff",
+        "depends_on": [
+          "calculate-reminder"
+        ],
+        "instruction": "Другой проверяющий сверяет код записи и повторяет расчёт по исходным данным. Остановись, если плановый и фактический дни различаются на целый интервал или больше. Так же поступи, если с момента следующего срока прошёл ещё один интервал. Сохрани только черновик. Не создавай событие в календаре и не отправляй уведомление.",
+        "timeout_seconds": 600,
+        "approval_gates": [
+          "external-send",
+          "money",
+          "personal-data"
+        ]
+      }
+    ],
+    "completion_nodes": [
+      "review"
+    ],
+    "case": "P1 составляет черновик, P2 проверяет. В учебном примере опись домашнего архива F1 нужно было сверить на 10-й день. По записи E1 проверку провели на 13-й день. Интервал — 7 дней, напомнить нужно за 2 дня. Сегодня 16-й день. Какой результат получится при фиксированном графике? А при отсчёте от выполнения?",
+    "nearest_id": "rebuild-overdue-renewal-dates",
+    "delta": "The next reminder depends on which event starts the interval. A matching completion, an explicit lead and the current day determine whether the reminder threshold has been reached.",
+    "search_topics": [
+      "напоминание о проверке",
+      "день напоминания",
+      "повторяющееся напоминание",
+      "фиксированный график",
+      "от даты выполнения",
+      "отсчёт от выполнения",
+      "отсчет от выполнения",
+      "recurring reminder",
+      "reminder anchor",
+      "fixed cadence",
+      "completion date",
+      "reminder lead time"
+    ],
+    "references": [
+      "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/examples/runnable/205-home-maintenance-calendar/prompts/cron_prompt.txt"
+    ]
   }
 ]

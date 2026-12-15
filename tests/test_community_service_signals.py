@@ -1,22 +1,29 @@
-"""Run with python3 -B proposals/service-signals/test_check.py from a checkout."""
+"""Independent examples for the integrated service decisions."""
 from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
 import unittest
 
-from check import IDS, evaluate
+from static.check_service_signals import IDS, evaluate
 
 
-HERE = Path(__file__).resolve().parent
-DATA = HERE.parents[1] / "data"
+HERE = Path(__file__).resolve().parents[1] / "community"
+DATA = HERE.parent / "data"
 FEATURE = "observed-feature-demand"
 SUPPORT = "support-cumulative-deadline-capacity"
 HOLD = {"status": "hold"}
 
 
 def read(path):
-    return json.loads(path.read_bytes())
+    if path == HERE / "workflows.json":
+        return [row for row in json.loads((DATA / "community.json").read_bytes()) if row["id"] in IDS]
+    value = json.loads(path.read_bytes())
+    if path == HERE / "sources.json":
+        return [row for row in value if set(row["workflows"]) & set(IDS)]
+    if path.parent == HERE and isinstance(value, dict):
+        return {key: value[key] for key in IDS}
+    return value
 
 
 def sample(workflow):
@@ -172,6 +179,7 @@ class ServiceSignals(unittest.TestCase):
         previous = {p.stem for p in (DATA / "workflows").glob("*.json")}
         for group in ("pilot", "practice", "fieldwork", "teamwork", "atlas", "community"):
             previous.update(r["id"] for r in read(DATA / (group + ".json")))
+        previous.difference_update(IDS)
         self.assertEqual([r["id"] for r in cards], list(IDS))
         self.assertEqual(set(keys), set(IDS))
         for card in cards:
@@ -196,7 +204,7 @@ class ServiceSignals(unittest.TestCase):
     def test_source_bindings_and_notice(self):
         sources = read(HERE / "sources.json")
         cards = read(HERE / "workflows.json")
-        notice = (HERE / "README.md").read_text(encoding="utf-8").split("```text\n")[1].split("```")[0]
+        notice = (DATA.parent / "ATTRIBUTION.md").read_text(encoding="utf-8").split("```text\n")[1].split("```")[0]
         self.assertEqual(hashlib.sha256(notice.encode()).hexdigest(),
                          "6825d50e8e1630060a12f808f57dcb0fa208371172ffd11e0887f3f9c91c0566")
         self.assertEqual(len(sources), len(cards))

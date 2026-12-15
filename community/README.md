@@ -1,8 +1,11 @@
-# Community lending and onboarding controls
+# Community decision controls
 
 These fictional examples cover a complete kit's readiness, a staffed lending
 window, witnessed collection, and an onboarding alias's recorded state. They
 exercise reference workflows in English, Russian and Simplified Chinese.
+Additional case pairs cover exact observed demand, every support deadline,
+mandatory snapshot feeds, explicit copy inventory completion, protected edit
+ranges, volunteer reset gaps, reusable packing and recurrence anchors.
 
 Open `inputs.json`, compare `case` and `control`, then run:
 
@@ -40,3 +43,10 @@ Contextual references retain their own licenses. The lending exercises are
 original Yople examples. The alias exercise adapts one AWS Samples SOP under
 MIT-0 and omits requests for personal details, alias registration, email and
 hardware selection.
+
+The supplemental controls use bounded fictional data and independently written
+rules. Raw contextual prompts are not distributed. Full source notices and
+change descriptions travel in the shared `ATTRIBUTION.md`; each file's pin,
+language and rights scope are in `sources.json`. Volunteer drafts cannot prove
+staffed events. An exhausted item count cannot attest item identity or bytes.
+Every `review` result still needs an independent human decision.

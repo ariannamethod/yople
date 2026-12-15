@@ -175,5 +175,609 @@
       "preparer": "A",
       "reviewer": "B"
     }
+  },
+  "observed-feature-demand": {
+    "case": {
+      "fictional": true,
+      "board": "B1",
+      "as_of": "2026-04-07",
+      "label": "F1",
+      "proposal": {
+        "source": "D1",
+        "board": "B1",
+        "date": "2026-04-06",
+        "label": "F1",
+        "issues": [
+          "I1",
+          "I2"
+        ]
+      },
+      "snapshot": {
+        "source": "D2",
+        "board": "B1",
+        "date": "2026-04-07",
+        "independent": true,
+        "complete": true,
+        "issues": [
+          {
+            "id": "I1",
+            "labels": [
+              "F1"
+            ]
+          },
+          {
+            "id": "I1",
+            "labels": [
+              "F1"
+            ]
+          },
+          {
+            "id": "I2",
+            "labels": [
+              "F2"
+            ]
+          },
+          {
+            "id": "I3",
+            "labels": [
+              "F1"
+            ]
+          }
+        ]
+      }
+    },
+    "control": {
+      "fictional": true,
+      "board": "B1",
+      "as_of": "2026-04-07",
+      "label": "F1",
+      "proposal": {
+        "source": "D1",
+        "board": "B1",
+        "date": "2026-04-06",
+        "label": "F1",
+        "issues": [
+          "I1",
+          "I2"
+        ]
+      },
+      "snapshot": {
+        "source": "D2",
+        "board": "B1",
+        "date": "2026-04-07",
+        "independent": true,
+        "complete": true,
+        "issues": [
+          {
+            "id": "I1",
+            "labels": [
+              "F1"
+            ]
+          },
+          {
+            "id": "I1",
+            "labels": [
+              "F1"
+            ]
+          },
+          {
+            "id": "I2",
+            "labels": [
+              "F1"
+            ]
+          },
+          {
+            "id": "I3",
+            "labels": [
+              "F2"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "support-cumulative-deadline-capacity": {
+    "case": {
+      "fictional": true,
+      "complete": true,
+      "available_now": true,
+      "divisible": true,
+      "slots": 1,
+      "tickets": [
+        {
+          "id": "T1",
+          "minutes": 25,
+          "due": 20
+        },
+        {
+          "id": "T2",
+          "minutes": 35,
+          "due": 60
+        }
+      ],
+      "capacity": [
+        {
+          "by": 20,
+          "cumulative_minutes": 20
+        },
+        {
+          "by": 60,
+          "cumulative_minutes": 60
+        }
+      ]
+    },
+    "control": {
+      "fictional": true,
+      "complete": true,
+      "available_now": true,
+      "divisible": true,
+      "slots": 1,
+      "tickets": [
+        {
+          "id": "T1",
+          "minutes": 20,
+          "due": 20
+        },
+        {
+          "id": "T2",
+          "minutes": 40,
+          "due": 60
+        }
+      ],
+      "capacity": [
+        {
+          "by": 20,
+          "cumulative_minutes": 20
+        },
+        {
+          "by": 60,
+          "cumulative_minutes": 60
+        }
+      ]
+    }
+  },
+  "dashboard-replacement-quorum": {
+    "case": {
+      "fictional": true,
+      "prior": "S7",
+      "candidate": "S8",
+      "roster": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "required": [
+        "A",
+        "B"
+      ],
+      "minimum": 3,
+      "receipts": [
+        {
+          "snapshot": "S8",
+          "feed": "A",
+          "state": "success"
+        },
+        {
+          "snapshot": "S8",
+          "feed": "B",
+          "state": "success"
+        },
+        {
+          "snapshot": "S8",
+          "feed": "B",
+          "state": "success"
+        },
+        {
+          "snapshot": "S8",
+          "feed": "D",
+          "state": "failed"
+        }
+      ]
+    },
+    "control": {
+      "fictional": true,
+      "prior": "S7",
+      "candidate": "S8",
+      "roster": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "required": [
+        "A",
+        "B"
+      ],
+      "minimum": 3,
+      "receipts": [
+        {
+          "snapshot": "S8",
+          "feed": "A",
+          "state": "success"
+        },
+        {
+          "snapshot": "S8",
+          "feed": "B",
+          "state": "success"
+        },
+        {
+          "snapshot": "S8",
+          "feed": "C",
+          "state": "success"
+        },
+        {
+          "snapshot": "S8",
+          "feed": "D",
+          "state": "failed"
+        }
+      ]
+    }
+  },
+  "copy-retention-completeness": {
+    "case": {
+      "fictional": true,
+      "copy": "C9",
+      "due_on": "2028-02-29",
+      "as_of": "2028-02-29",
+      "item_limit": 3,
+      "time_limit_seconds": 5,
+      "receipt": {
+        "copy": "C9",
+        "dated": "2028-02-24",
+        "mode": "copy-only",
+        "source": "A1",
+        "destination": "B2",
+        "isolated": true,
+        "followed_links": false,
+        "exclusions_checked": true,
+        "count": 3
+      },
+      "inventory": {
+        "copy": "C9",
+        "items": [
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "exhausted": false,
+        "elapsed_seconds": 4
+      }
+    },
+    "control": {
+      "fictional": true,
+      "copy": "C9",
+      "due_on": "2028-02-29",
+      "as_of": "2028-02-29",
+      "item_limit": 3,
+      "time_limit_seconds": 5,
+      "receipt": {
+        "copy": "C9",
+        "dated": "2028-02-24",
+        "mode": "copy-only",
+        "source": "A1",
+        "destination": "B2",
+        "isolated": true,
+        "followed_links": false,
+        "exclusions_checked": true,
+        "count": 3
+      },
+      "inventory": {
+        "copy": "C9",
+        "items": [
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "exhausted": true,
+        "elapsed_seconds": 4
+      }
+    }
+  },
+  "protected-ripple-edit-review": {
+    "case": {
+      "fictional": true,
+      "timeline": {
+        "cut": "R5",
+        "sequence": "T2",
+        "track": "V1",
+        "fps": 25,
+        "frames": 240,
+        "clip_count": 4,
+        "clips": [
+          [
+            "L",
+            0,
+            20
+          ],
+          [
+            "A",
+            30,
+            60
+          ],
+          [
+            "B",
+            75,
+            95
+          ],
+          [
+            "C",
+            150,
+            170
+          ]
+        ],
+        "protected_count": 2,
+        "protected": [
+          [
+            4,
+            18
+          ],
+          [
+            180,
+            192
+          ]
+        ]
+      },
+      "proposal": {
+        "cut": "R5",
+        "sequence": "T2",
+        "track": "V1",
+        "fps": 25,
+        "coordinates": "timeline",
+        "clip": "A",
+        "duration": 41,
+        "permitted": true,
+        "playback_checked": true,
+        "rollback_cut": "R5"
+      }
+    },
+    "control": {
+      "fictional": true,
+      "timeline": {
+        "cut": "R5",
+        "sequence": "T2",
+        "track": "V1",
+        "fps": 25,
+        "frames": 240,
+        "clip_count": 4,
+        "clips": [
+          [
+            "L",
+            0,
+            20
+          ],
+          [
+            "A",
+            30,
+            60
+          ],
+          [
+            "B",
+            75,
+            95
+          ],
+          [
+            "C",
+            150,
+            170
+          ]
+        ],
+        "protected_count": 2,
+        "protected": [
+          [
+            4,
+            18
+          ],
+          [
+            180,
+            192
+          ]
+        ]
+      },
+      "proposal": {
+        "cut": "R5",
+        "sequence": "T2",
+        "track": "V1",
+        "fps": 25,
+        "coordinates": "timeline",
+        "clip": "A",
+        "duration": 40,
+        "permitted": true,
+        "playback_checked": true,
+        "rollback_cut": "R5"
+      }
+    }
+  },
+  "volunteer-shift-reset-coverage": {
+    "case": {
+      "fictional": true,
+      "preparer": "P1",
+      "reviewer": "P2",
+      "reset_minutes": 10,
+      "volunteers": [
+        {
+          "token": "A",
+          "start": 0,
+          "end": 60
+        },
+        {
+          "token": "B",
+          "start": 0,
+          "end": 60
+        }
+      ],
+      "locked": [
+        {
+          "token": "A",
+          "start": 0,
+          "end": 30
+        }
+      ],
+      "duties": [
+        {
+          "duty": "desk",
+          "start": 35,
+          "end": 55,
+          "eligible": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "duty": "sort",
+          "start": 35,
+          "end": 55,
+          "eligible": [
+            "A"
+          ]
+        }
+      ]
+    },
+    "control": {
+      "fictional": true,
+      "preparer": "P1",
+      "reviewer": "P2",
+      "reset_minutes": 10,
+      "volunteers": [
+        {
+          "token": "A",
+          "start": 0,
+          "end": 60
+        },
+        {
+          "token": "B",
+          "start": 0,
+          "end": 60
+        }
+      ],
+      "locked": [
+        {
+          "token": "A",
+          "start": 0,
+          "end": 30
+        }
+      ],
+      "duties": [
+        {
+          "duty": "desk",
+          "start": 40,
+          "end": 60,
+          "eligible": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "duty": "sort",
+          "start": 40,
+          "end": 60,
+          "eligible": [
+            "A"
+          ]
+        }
+      ]
+    }
+  },
+  "reusable-session-packing": {
+    "case": {
+      "fictional": true,
+      "preparer": "P1",
+      "reviewer": "P2",
+      "tote_slots": 3,
+      "items": {
+        "sheet": "single_use",
+        "stencil": "immediate_reuse"
+      },
+      "sessions": [
+        {
+          "session": "S1",
+          "start": 0,
+          "end": 20,
+          "needs": {
+            "sheet": 1,
+            "stencil": 1
+          }
+        },
+        {
+          "session": "S2",
+          "start": 19,
+          "end": 39,
+          "needs": {
+            "sheet": 1,
+            "stencil": 1
+          }
+        }
+      ]
+    },
+    "control": {
+      "fictional": true,
+      "preparer": "P1",
+      "reviewer": "P2",
+      "tote_slots": 3,
+      "items": {
+        "sheet": "single_use",
+        "stencil": "immediate_reuse"
+      },
+      "sessions": [
+        {
+          "session": "S1",
+          "start": 0,
+          "end": 20,
+          "needs": {
+            "sheet": 1,
+            "stencil": 1
+          }
+        },
+        {
+          "session": "S2",
+          "start": 20,
+          "end": 40,
+          "needs": {
+            "sheet": 1,
+            "stencil": 1
+          }
+        }
+      ]
+    }
+  },
+  "reminder-anchor-review": {
+    "case": {
+      "fictional": true,
+      "preparer": "P1",
+      "reviewer": "P2",
+      "file": "F1",
+      "due_day": 10,
+      "anchor": "fixed",
+      "interval_days": 7,
+      "lead_days": 2,
+      "today": 16,
+      "completions": [
+        {
+          "evidence": "E1",
+          "file": "F1",
+          "due_day": 10,
+          "completed_day": 13
+        }
+      ]
+    },
+    "control": {
+      "fictional": true,
+      "preparer": "P1",
+      "reviewer": "P2",
+      "file": "F1",
+      "due_day": 10,
+      "anchor": "completion",
+      "interval_days": 7,
+      "lead_days": 2,
+      "today": 16,
+      "completions": [
+        {
+          "evidence": "E1",
+          "file": "F1",
+          "due_day": 10,
+          "completed_day": 13
+        }
+      ]
+    }
   }
 }

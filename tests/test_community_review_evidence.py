@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 import unittest
 
-from check import IDS, evaluate
+from static.check_review_evidence import IDS, evaluate
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1] / "community"
 BOARD = "dashboard-replacement-quorum"
 COPY = "copy-retention-completeness"
 EDIT = "protected-ripple-edit-review"
@@ -16,7 +16,8 @@ HOLD = {"status": "hold"}
 
 
 def read(name):
-    return json.loads((ROOT / name).read_bytes())
+    value = json.loads((ROOT / name).read_bytes())
+    return {key: value[key] for key in IDS}
 
 
 class ReviewEvidence(unittest.TestCase):
