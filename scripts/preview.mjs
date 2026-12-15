@@ -5,7 +5,7 @@ import {extname} from "node:path";
 import worker from "../edge/site.mjs";
 const base = new URL("../dist/",import.meta.url);
 const origin = "https://sipyourdrink-ltd.github.io/yople/";
-const mime = {".css":"text/css",".js":"text/javascript",".svg":"image/svg+xml",".woff2":"font/woff2",".png":"image/png",".html":"text/html;charset=utf-8",".json":"application/json",".txt":"text/plain",".xml":"application/xml"};
+const mime = {".css":"text/css",".js":"text/javascript",".svg":"image/svg+xml",".woff2":"font/woff2",".png":"image/png",".html":"text/html;charset=utf-8",".json":"application/json",".jsonld":"application/ld+json",".txt":"text/plain",".xml":"application/xml"};
 globalThis.fetch=async request=>{
   const source=String(request);
   if(!source.startsWith(origin)) throw Error("Unexpected origin");

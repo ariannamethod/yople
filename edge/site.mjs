@@ -121,6 +121,7 @@ export default {
     }
     if (key.endsWith(".html")) headers.set("Content-Type", "text/html; charset=utf-8");
     if (key.endsWith(".json") && !catalog) headers.set("content-type", "application/json; charset=utf-8");
+    if (key.endsWith(".jsonld")) headers.set("Content-Type", "application/ld+json; charset=utf-8");
     if (key.endsWith(".yaml")) headers.set("Content-Type", "application/yaml; charset=utf-8");
     if (key.startsWith("exports/v1/") && /\.(json|yaml|md)$/.test(key))
       headers.set("Content-Disposition", 'attachment; filename="' + key.split("/").pop() + '"');
