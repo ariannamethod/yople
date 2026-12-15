@@ -103,7 +103,7 @@ For the full Python test suite and local MCP checks, install the test dependenci
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements-test.txt
+python -m pip install -r requirements-test.txt -r requirements-import.txt -r requirements-howto-test.txt -r docs-site/requirements.txt
 python -B -m unittest discover -s tests -v
 python -B dist/verify.py --mcp
 python -B dist/smoke_mcp.py

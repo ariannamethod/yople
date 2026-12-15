@@ -64,7 +64,7 @@ python -B catalog_mcp.py</pre>
 <p>Set the command in your client to the absolute path of the environment's Python interpreter and pass the absolute path to <code>catalog_mcp.py</code> as an argument.</p>
 </section>
 <section><h2>3. Plan local work</h2>
-<p>The graph schedule lists candidate waves of local drafts. Check each input and stop condition first. In the extracted archive the composer can validate a browser plan such as <code>custom-enterprise.json</code>. The readiness checker accepts only the ten packaged graphs. It prints the missing input labels when called without progress.</p>
+<p>The graph schedule lists candidate waves of local drafts. Check each input and stop condition first. In the extracted archive the composer can validate a browser plan such as <code>custom-enterprise.json</code>. The readiness checker accepts only packaged graphs. It prints the missing input labels when called without progress.</p>
 <pre>python -B compose.py enterprises/harvest-network.json
 python -B next_tasks.py graphs/harvest-network.json</pre>
 <p>Pass a local progress file as the second argument to next_tasks.py. Supply external input labels in <code>available</code>, completed draft IDs in <code>completed</code> and stopped IDs in <code>blocked</code>. Review steps cannot be marked complete by this tool. No progress or input data goes to the hosted service.</p></section>

@@ -55,14 +55,14 @@ return 429, and unavailable representations return 503. Existing record and
 bundle routes retain their previous response shapes.
 
 The same operation is available in the [Playground](https://yople.org/playground).
-Choose **exportRecord**, fill in kind and ID, then choose a format and press Send.
+Choose **exportRecord**, fill in kind and ID, then choose a format and press Run.
 The request is not sent when you select the operation. YAML and Markdown
 responses remain plain text, and download with their own extensions.
 
 ## MCP
 
 Call `export_record` with `kind`, `id` and `format` (`json`, `yaml` or `md`).
-Its `content` string is the same representation as Download. The result also
+Its `result.structuredContent.content` string is the same representation as Download. The structured result also
 includes `schema_version`, `snapshot`, `sha256`, `url` and `media_type` so a client
 can check identity before saving it. Both hosted HTTP and offline stdio use this
 contract. `get_record` and `get_workflow` retain their existing response shapes.
@@ -71,13 +71,15 @@ contract. `get_record` and `get_workflow` retain their existing response shapes.
 {"kind":"graph","id":"harvest-network","format":"yaml"}
 ```
 
-An unsupported format is an argument error; an unknown ID or failed integrity
-check is a tool error. Correct the request or restore a verified catalog before
+The hosted endpoint rejects an unsupported format with JSON-RPC error `-32602`.
+The packaged MCP 2.3.0 stdio server reports invalid arguments with `isError: true`.
+An unknown ID or failed integrity check is a tool error on either transport.
+Correct the request or restore a verified catalog before
 retrying. These tools read reference material only.
 
 ## Offline ZIP and CLI
 
-Unpack a [released Yople ZIP](https://github.com/sipyourdrink-ltd/yople/releases)
+Unpack a [released Yople ZIP](https://github.com/sipyourdrink-ltd/yople/releases) from version 1.4.0 or later
 and run the following commands in its `Yople` directory. Export requires only
 Python's standard library and makes no network request.
 
