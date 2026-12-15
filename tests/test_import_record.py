@@ -56,6 +56,8 @@ class ImportRecords(unittest.TestCase):
         self.assertEqual(len(report["losses"]), 2)
         with self.assertRaises(ValueError):
             importer.convert(b'# Title\nA paragraph, no explicit steps.', "markdown-headings@1")
+        fenced = b'# Title\n## Actual step\n````text\n```\n## Quoted heading\n````\n'
+        self.assertEqual(len(importer.convert(fenced, "markdown-headings@1")["ir"]["steps"]), 1)
 
     def test_staging_is_idempotent_and_cli_errors_leave_no_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:

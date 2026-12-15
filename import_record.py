@@ -128,12 +128,15 @@ def markdown_headings(raw):
     fence = None
     ignored = []
     for i, line in enumerate(lines, 1):
-        if re.match(r"^\s*(`{3,}|~{3,})", line):
-            token = line.strip().split()[0]
-            if fence is None:
-                fence = token[0]
-            elif token[0] == fence:
+        delimiter = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if fence is not None:
+            if current is not None:
+                current["text"] += line + "\n"
+            if delimiter and delimiter[1][0] == fence[0] and len(delimiter[1]) >= fence[1] and not delimiter[2].strip():
                 fence = None
+            continue
+        if delimiter:
+            fence = (delimiter[1][0], len(delimiter[1]))
         if fence is None and line.startswith("## "):
             current = {"id": f"step-{len(steps) + 1}", "label": line[3:].strip(), "text": "",
                        "source_pointer": f"line:{i}", "depends_on": []}
