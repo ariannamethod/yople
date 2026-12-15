@@ -60,6 +60,23 @@ class ImportRecords(unittest.TestCase):
         fenced = b'# Title\n## Actual step\n````text\n```\n## Quoted heading\n````\n'
         self.assertEqual(len(importer.convert(fenced, "markdown-headings@1")["ir"]["steps"]), 1)
 
+    def test_malformed_portable_steps_have_a_bounded_cli_error(self):
+        record = load_record(ROOT / "dist", "workflow", "kit-return-readiness")
+        for value in (None, True, "step", {}, [None], ["not a mapping"]):
+            damaged = copy.deepcopy(record)
+            damaged["data"]["stages"] = value
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "array of objects"):
+                importer.convert(json.dumps(damaged).encode(), "portable-json@1")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "damaged.json"
+            path.write_text(json.dumps(damaged))
+            run = subprocess.run([sys.executable, str(ROOT / "import_record.py"), str(path),
+                                  "--adapter", "portable-json@1"], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 2)
+            self.assertEqual(run.stdout, "")
+            self.assertIn("array of objects", run.stderr)
+            self.assertNotIn("Traceback", run.stderr)
+
     def test_staging_is_idempotent_and_cli_errors_leave_no_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()

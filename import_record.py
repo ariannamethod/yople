@@ -88,6 +88,8 @@ YAML configuration files or silently apply YAML 1.1 boolean conversions.
 def portable(raw, parser):
     record = validate(parser(raw))
     steps = record["data"].get("stages", record["data"].get("nodes", []))
+    if not isinstance(steps, list) or any(not isinstance(step, dict) for step in steps):
+        raise ValueError("Portable stages or nodes must be an array of objects for review mapping")
     return {"record": record, "draft": None,
             "ir": {"version": 1, "steps": [{"id": step.get("id"),
                     "source_pointer": "/data/" + ("stages" if "stages" in record["data"] else "nodes") + "/" + str(i)}
