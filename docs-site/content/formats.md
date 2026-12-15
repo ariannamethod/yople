@@ -72,7 +72,7 @@ contract. `get_record` and `get_workflow` retain their existing response shapes.
 ```
 
 The hosted endpoint rejects an unsupported format with JSON-RPC error `-32602`.
-The packaged MCP 2.3.0 stdio server reports invalid arguments with `isError: true`.
+The packaged stdio server, using Python MCP SDK 2.3.0, reports invalid arguments with `isError: true`.
 An unknown ID or failed integrity check is a tool error on either transport.
 Correct the request or restore a verified catalog before
 retrying. These tools read reference material only.
