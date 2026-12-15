@@ -10,6 +10,7 @@ import hashlib
 import os
 from pathlib import Path
 import re
+import stat
 import sys
 
 from portable_record import (MAX_BYTES, MAX_DEPTH, MAX_NODES, canonical,
@@ -187,12 +188,16 @@ def stage(report, directory):
     if any(p.is_symlink() for p in (folder, *folder.parents)):
         raise ValueError("Staging directory must not contain symlinks")
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if os.name == "posix" and stat.S_IMODE(folder.stat().st_mode) & 0o077:
+        raise ValueError("Use a private staging directory without group or other access")
     dest = folder / (hashlib.sha256(encoded).hexdigest() + ".json")
     try:
         fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     except FileExistsError:
         if dest.is_symlink() or not dest.is_file() or dest.read_bytes() != encoded:
             raise ValueError("Staging conflict; existing output was not replaced")
+        if os.name == "posix" and stat.S_IMODE(dest.stat().st_mode) & 0o077:
+            raise ValueError("Existing staging report is not private; permissions were not changed")
     else:
         with os.fdopen(fd, "wb") as stream:
             stream.write(encoded)

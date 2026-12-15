@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -79,6 +80,27 @@ class ImportRecords(unittest.TestCase):
             failed = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(failed.returncode, 2)
             self.assertEqual(len(list((root / "staging").iterdir())), 1)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX access permissions")
+    def test_staging_refuses_shared_existing_locations_without_chmod(self):
+        report = importer.convert(b'# Count\n## Reconcile\nRead the supplied list.\n', 'markdown-headings@1')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            folder = root / 'review'
+            folder.mkdir(mode=0o755)
+            folder.chmod(0o755)
+            with self.assertRaisesRegex(ValueError, 'private staging directory'):
+                importer.stage(report, folder)
+            self.assertEqual(list(folder.iterdir()), [])
+            self.assertEqual(folder.stat().st_mode & 0o777, 0o755)
+            folder.chmod(0o700)
+            destination = importer.stage(report, folder)
+            before = destination.read_bytes()
+            destination.chmod(0o644)
+            with self.assertRaisesRegex(ValueError, 'report is not private'):
+                importer.stage(report, folder)
+            self.assertEqual(destination.read_bytes(), before)
+            self.assertEqual(destination.stat().st_mode & 0o777, 0o644)
 
 
 if __name__ == "__main__":

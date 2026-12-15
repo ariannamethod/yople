@@ -113,6 +113,9 @@ source-byte digest, step-to-source mapping, validation, losses and manual review
 tasks. Repeating an identical import reuses its file. Existing different bytes
 are never overwritten. Keep this directory private and outside your publication
 tree; source text may have redistribution restrictions.
+On POSIX systems, an existing staging directory or report must also exclude
+group and other access. The importer refuses a shared location and leaves its
+permissions unchanged. Choose a new private directory before retrying.
 
 `markdown-headings@1` can extract level-two headings and their text into an
 incomplete draft using the existing workflow fields. It does not infer roles,

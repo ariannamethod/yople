@@ -50,8 +50,9 @@ def validate_manifest(doc):
         keys = {"path", "sha256", "adapter", "canonical_url", "revision", "license", "rights_decision", "rights_evidence"}
         if not isinstance(row, dict) or set(row) != keys or not all(isinstance(row[k], str) for k in keys):
             raise ValueError("Incomplete source identity or rights declaration")
-        if not re.fullmatch(r"[a-f0-9]{64}", row["sha256"]) or not row["revision"].strip():
-            raise ValueError("A source digest and explicit revision are required")
+        if (not re.fullmatch(r"[a-f0-9]{64}", row["sha256"])
+                or not row["revision"].strip() or not row["license"].strip()):
+            raise ValueError("A source digest, explicit revision and license decision are required")
         if row["adapter"] not in ADAPTERS or row["rights_decision"] not in DECISIONS:
             raise ValueError("Unknown adapter or rights decision")
         for key in ("canonical_url", "rights_evidence"):
