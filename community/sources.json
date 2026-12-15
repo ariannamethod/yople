@@ -12,6 +12,10 @@
       "repository": "evergreen-library-system/Evergreen",
       "revision": "3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6",
       "file": "docs/modules/circulation/pages/booking.adoc",
+      "language": "en",
+      "author": "Evergreen documentation contributors; the pinned booking page does not name an individual author.",
+      "author_url": "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/shared/pages/attributions.adoc",
+      "sha256": "a4428d0aeca21daf2a00387eebdc475c70d0d583c98ea5eb10dd21a02b8379b6",
       "url": "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/circulation/pages/booking.adoc",
       "content_license": "CC-BY-SA-3.0",
       "license_url": "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/shared/pages/licensing.adoc"
@@ -29,6 +33,7 @@
       "repository": "aws-samples/sample-sop-mcp",
       "revision": "e012469e52180068f0ff3ad0d2ef3cd8bf499e8a",
       "file": "src/sop_mcp/resources/employee_onboarding_setup/employee_onboarding_setup.sop.md",
+      "language": "en",
       "url": "https://github.com/aws-samples/sample-sop-mcp/blob/e012469e52180068f0ff3ad0d2ef3cd8bf499e8a/src/sop_mcp/resources/employee_onboarding_setup/employee_onboarding_setup.sop.md",
       "sha256": "87911f70031b4a3fb8b40d22251fae30b2d9948e496e48401ee02410fd1ca507",
       "author": "Amazon.com, Inc. or its affiliates",

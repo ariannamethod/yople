@@ -33,4 +33,5 @@ author cannot accept their own handoff.
 See `sources.json` for exact source revisions, content licenses, scope and changes.
 Contextual references retain their own licenses. The lending exercises are
 original Yople examples. The alias exercise adapts one AWS Samples SOP under
-MIT-0 and deliberately removes live onboarding actions and personal information.
+MIT-0 and omits requests for personal details, alias registration, email and
+hardware selection.
