@@ -25,7 +25,7 @@ The API Worker mirrors a fixed allowlist of this repository's Pages HTML and has
 
 | Requirement | Implementation | Verification |
 |---|---|---|
-| All 22 Yople operations and exact constraints | Shared API contract + generated URLs | `playground-core.test.mjs`, `playground-codegen.test.mjs`, API tests |
+| All 23 Yople operations and exact constraints | Shared API contract + generated URLs | `playground-core.test.mjs`, `playground-codegen.test.mjs`, API tests |
 | Search, record, plan, bundle, paging and snapshots | Semantic result viewer | Chromium Worker fixtures and explicit live smoke |
 | Import, editor, four exports and undo/redo | One masked request model | Native unit tests, export syntax checks, browser scenarios |
 | Secrets and state restoration | Separate in-memory vault; bounded persistence | Synthetic credentials, origin change, reload and quota tests |

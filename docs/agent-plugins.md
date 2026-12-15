@@ -58,7 +58,7 @@ Checked 14 December 2026 against the [official compatible-client list](https://a
 | [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins) | Yes | Unknown | Unknown |
 | [Cursor](https://cursor.com/docs/plugins) | Yes | Unknown | Unknown |
 | [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/plugins) | Yes | Unknown | Unknown |
-| [ChatGPT and Codex](https://developers.openai.com/plugins) | Local surfaces | Unknown | Unknown |
+| [ChatGPT and Codex](https://developers.openai.com/plugins) | Local surfaces | Codex CLI: observed in the test session; ChatGPT web: Unknown | [Codex CLI 0.177.1 with Yople 1.3.1: installed, called, removed](client-receipts/codex-20261215.md). ChatGPT web: Unknown. |
 | [Kiro](https://kiro.dev/docs/powers/) | Yes | Unknown | Unknown |
 | [Hermes Agent](https://hermesagent.com/docs/developer-guide/plugins) | Yes | Unknown | Unknown |
 | [OpenClaw](https://docs.openclaw.ai/plugins/bundles) | Yes | Unknown | Unknown |
@@ -84,12 +84,12 @@ Duet shares existing plan usage; plugin support does not guarantee remaining quo
 
 ## Verification record
 
-A clean check records client/version, exact package digest, install result, discovered skill/tools, actual call names, returned IDs and snapshots/digests, and removal readback. Keep private account identifiers, local paths, credentials and conversations out of public receipts. No native-client success is asserted by the compatibility table above.
+A clean check records client/version, exact package digest, install result, discovered skill/tools, actual call names, returned IDs and snapshots/digests, and removal readback. Keep private account identifiers, local paths, credentials and conversations out of public receipts. The [Codex CLI receipt](client-receipts/codex-20261215.md) covers the released 1.3.1 package and two tool names. Other native-client observations remain Unknown.
 
 | Available tool | Synthetic example | Native-client successful-call receipt |
 | --- | --- | --- |
-| `search_library` | `{"kind":"graph","query":"harvest","limit":3}` | Unknown |
-| `get_record` | `{"kind":"graph","id":"harvest-network"}` | Unknown |
+| `search_library` | `{"kind":"graph","query":"harvest","limit":3}` | [Codex CLI 0.177.1 / Yople 1.3.1](client-receipts/codex-20261215.md) |
+| `get_record` | `{"kind":"graph","id":"harvest-network"}` | [Codex CLI 0.177.1 / Yople 1.3.1](client-receipts/codex-20261215.md), including missing-ID error and recovery |
 | `search_workflows` | `{"query":"news","limit":1}` | Unknown |
 | `get_workflow` | `{"id":"seed-to-news-draft"}` | Unknown |
 | `export_record` | `{"kind":"graph","id":"harvest-network","format":"json"}` | Unknown |
