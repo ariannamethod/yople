@@ -1,0 +1,7 @@
+Cabinet card
+1) Tray number
+2) Colour
+
+Room card
+1) Room number
+2) Floor
