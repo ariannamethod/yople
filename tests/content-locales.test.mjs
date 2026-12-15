@@ -35,8 +35,13 @@ test("Each workflow keeps its language inside the English article and department
     for (const role of new Set(stages.map(stage => stage.role))) {
       const roleHtml = read(`roles/${role}.html`);
       assert.match(roleHtml, /<html lang="en"/);
-      assert(roleHtml.includes(`<a href="/workflows/${id}" hreflang="${locale}">`));
-      assert(roleHtml.includes(`<span lang="${locale}">${title}</span><small>${stages.length} stages</small>`));
+      const link = [...roleHtml.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)]
+        .find(([, attributes]) => attributes.includes(`href="/workflows/${id}"`));
+      assert(link, `${role}: missing ${id}`);
+      assert(link[1].includes(`hreflang="${locale}"`));
+      assert([...link[2].matchAll(/<span\b([^>]*)>([^<]*)<\/span>/g)]
+        .some(([, attributes, text]) => attributes.includes(`lang="${locale}"`) && text === title));
+      assert.match(link[2], new RegExp(`<small(?![^>]*lang=)[^>]*>${stages.length} stages</small>`));
     }
   }
 });
