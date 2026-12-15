@@ -147,8 +147,10 @@ jobs:
           mkdir "$RUNNER_TEMP/yople-workers"
           cp build/api.mjs "$RUNNER_TEMP/yople-workers/yople-api.mjs"
           node edge/bundle.mjs --origin > "$RUNNER_TEMP/yople-workers/yople.mjs"
+          cp edge/docs.mjs "$RUNNER_TEMP/yople-workers/yople-docs.mjs"
           node --check "$RUNNER_TEMP/yople-workers/yople-api.mjs"
           node --check "$RUNNER_TEMP/yople-workers/yople.mjs"
+          node --check "$RUNNER_TEMP/yople-workers/yople-docs.mjs"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/yople-workers/SOURCE_SHA"
           (cd "$RUNNER_TEMP/yople-workers" && sha256sum -- *.mjs SOURCE_SHA > SHA256SUMS)
       - name: Save Worker modules from the verified source
