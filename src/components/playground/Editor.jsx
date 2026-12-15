@@ -70,12 +70,12 @@ function Parameter({ pg, state, param, id }) {
   const attrs = { id, name, value, required: !!required,
     "aria-invalid": !!error, "aria-describedby": hint || error ? id + "-hint" : undefined,
     onChange: e => change(e.currentTarget.value) };
-  const label = builtin ? name === "q" ? t.query : t[name] : name;
+  const label = builtin ? name === "q" ? t.query : (t[name] ?? name) : name;
   return <Field id={id} label={label} hint={help} wide={path && builtin}>
     {isSecretName(name) ?
       <Secret id={id} set={state.hasSecrets && !!value} onChange={change} required={!!required} /> :
       options ? <select {...attrs}>
-        <option value="" disabled={!!required}>{builtin && name === "kind" ? t.any : required ? "—" : t.omit}</option>
+        <option value="" disabled={!!required}>{builtin && name === "kind" && !required ? t.any : required ? "—" : t.omit}</option>
         {options.map((option, i) => <option key={i} value={String(option)}>{String(option)}</option>)}
       </select> :
       <div className="pg-control">
@@ -260,6 +260,7 @@ export function FormEditor({ pg, state, operation, draft, setDraft, locked }) {
     parameters.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
   }
   const media = operation?.mediaTypes ?? [];
+  const hasFormat = yople && parameters.some(p => p.in === "query" && p.name === "format");
   const header = name => request.headers.find(row => row.name.toLowerCase() === name)?.value ?? "";
   const setHeader = (name, value) => pg.patch({ headers: upsert(request.headers, name, value, true) });
   const additional = { pg, request, hasSecrets: state.hasSecrets };
@@ -275,8 +276,10 @@ export function FormEditor({ pg, state, operation, draft, setDraft, locked }) {
           <Parameter key={i} id={yople ? "pg-" + param.name : "pg-param-" + i} {...{pg, state, param}} />)}
       </div>}
       {yople && !parameters.length && <p className="pg-note">{t.noFields}</p>}
-      {yople && media.length > 1 && <Field id="pg-accept" label={t.accept}>
-        <select id="pg-accept" value={header("accept")} onChange={e => setHeader("Accept", e.currentTarget.value)}>
+      {yople && media.length > 1 && <Field id="pg-accept" label={hasFormat ? t.fallbackFormat : t.accept}
+        hint={hasFormat ? t.fallbackFormatHelp : undefined}>
+        <select id="pg-accept" value={header("accept")} aria-describedby={hasFormat ? "pg-accept-hint" : undefined}
+          onChange={e => setHeader("Accept", e.currentTarget.value)}>
           {media.map(type => <option key={type}>{type}</option>)}
         </select>
       </Field>}

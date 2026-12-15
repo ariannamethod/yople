@@ -310,6 +310,50 @@ class Playground(unittest.TestCase):
                     expect(self.result).to_contain_text(node)
             self.assertEqual(json.loads(self.copy("response")), body)
 
+    def test_record_format_labels_and_fallback(self):
+        labels = (
+            ("en", "Record format", "Fallback format"),
+            ("ru", "Формат записи", "Запасной формат"),
+            ("zh-Hans", "记录格式", "备用格式"),
+            ("hi", "रिकॉर्ड का फ़ॉर्मैट", "वैकल्पिक फ़ॉर्मैट"),
+        )
+        for lang, record_label, fallback_label in labels:
+            with self.subTest(lang=lang):
+                self.open(width=390)
+                if lang != "en":
+                    self.page.locator(f'[data-pg-locale="{lang}"]').click()
+                    self.ready()
+                self.field("operations").fill("exportRecord")
+                self.app.locator(".pg-catalog button").filter(has_text=re.compile("exportRecord$")).click()
+                record_format = self.app.get_by_label(record_label, exact=True)
+                fallback = self.app.get_by_label(fallback_label, exact=True)
+                expect(record_format).to_have_attribute("id", "pg-format")
+                expect(fallback).to_have_attribute("id", "pg-accept")
+                expect(self.app.locator('label[for="pg-format"]')).to_have_text(record_label)
+                expect(fallback).to_have_attribute("aria-describedby", "pg-accept-hint")
+                expect(self.field("accept-hint")).to_be_visible()
+                expect(self.field("accept-hint")).not_to_be_empty()
+                empty_kind = self.field("kind").locator('option[value=""]')
+                expect(empty_kind).to_have_text("—")
+                expect(empty_kind).to_be_disabled()
+                self.field("kind").select_option("workflow")
+                self.field("id").fill("kit-loan-window")
+                url = API + "/v1/export/workflow/kit-loan-window"
+                record_format.select_option("yaml")
+                fallback.select_option("application/json")
+                request = self.send(url + "?format=yaml", action=lambda: self.field("id").press("Control+Enter"))
+                self.assertEqual(request.headers["accept"], "application/json")
+                expect(self.app.locator(".pg-result-body pre")).to_have_text(
+                    self.worker(url + "?format=yaml", "application/json")["body"].decode())
+                record_format.select_option("")
+                fallback.select_option("text/markdown")
+                request = self.send(url, action=lambda: self.field("id").press("Control+Enter"))
+                self.assertEqual(request.headers["accept"], "text/markdown")
+                expect(self.app.locator(".pg-result-body pre")).to_have_text(
+                    self.worker(url, "text/markdown")["body"].decode())
+                self.audit("exportRecord-" + lang)
+                self.assertEqual(len(self.calls), 2)
+
     def test_pagination_and_empty(self):
         self.open()
         self.field("q").fill("")

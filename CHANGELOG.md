@@ -1,5 +1,9 @@
 # What’s new in Yople
 
+## v1.4.1 · 15 December 2026
+
+- **Choose an export format with a clear label.** The Playground names the record format in all four interface languages and explains when the fallback response format applies. Required record kinds no longer suggest an “All kinds” value. Browser checks cover the accessible labels and explicit-format versus fallback behavior. Catalog data, portable record bytes and API contracts are unchanged.
+
 ## v1.4.0 · 15 December 2026
 
 - **Take a complete record into another tool.** Copy or download Markdown, YAML or JSON from workflow, role, SOP, company, enterprise and graph pages. Each representation carries the stable ID, content language, sources and catalog snapshot around the unchanged record. The API, Playground, hosted and offline MCP, ZIP and Python CLI share this contract. [Formats and round-trip boundaries](https://docs.yople.org/formats/).
