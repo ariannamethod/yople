@@ -8,6 +8,11 @@ export default function RecordExports({section,id}) {
   const [busy,setBusy]=useState(false);
   const [ready,setReady]=useState(false);
   useEffect(()=>setReady(true),[]);
+  function chooseFormat(value) {
+    // Keep DOM values out of links: only these literal extensions are supported.
+    setFormat(value === "json" ? "json" : value === "yaml" ? "yaml" : "md");
+    setStatus("");
+  }
   const path=`/exports/v1/${section}/${id}.${format}`;
   async function copy() {
     setBusy(true);setStatus("");
@@ -24,7 +29,7 @@ export default function RecordExports({section,id}) {
   return <section className="record-exports" aria-label="Export this record">
     <div className="record-export-controls">
       <label htmlFor={`export-${section}-${id}`}>Export</label>
-      <select id={`export-${section}-${id}`} value={format} onChange={e=>{setFormat(e.target.value);setStatus("");}} disabled={busy}>
+      <select id={`export-${section}-${id}`} value={format} onChange={e=>chooseFormat(e.target.value)} disabled={busy}>
         {Object.entries(names).map(([value,label])=><option key={value} value={value}>{label}</option>)}
       </select>
       <button type="button" onClick={copy} disabled={busy || !ready} aria-label={`Copy ${names[format]} export`}>{busy ? "Copying…" : "Copy"}</button>

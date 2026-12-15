@@ -72,6 +72,23 @@ class ExportBrowser(unittest.TestCase):
                     self.assertEqual(download.value.path().read_bytes(), expected)
             self.assertEqual(len(fetches), before + 3)
 
+    def test_unlisted_dom_option_cannot_change_the_download_extension(self):
+        page = self.page()
+        page.goto(SITE + "/graphs/harvest-network")
+        controls = page.get_by_role("region", name="Export this record")
+        selector = controls.get_by_label("Export", exact=True)
+        selector.select_option("json")
+        selector.evaluate("element => element.add(new Option('Unlisted', 'unlisted-format'))")
+        selector.select_option("unlisted-format")
+        expect(selector).to_have_value("md")
+        download = controls.get_by_role("link", name="Download", exact=True)
+        expect(download).to_have_attribute("href", "/exports/v1/graphs/harvest-network.md")
+        expect(download).to_have_attribute("download", "harvest-network.md")
+        controls.get_by_role("button", name="Copy Markdown export").click()
+        expect(controls.get_by_role("status")).to_have_text("Markdown copied.")
+        expected = (ROOT / "dist/exports/v1/graphs/harvest-network.md").read_text()
+        self.assertEqual(page.evaluate("navigator.clipboard.readText()"), expected)
+
     def test_narrow_layout_accessibility_and_clipboard_denial(self):
         page = self.page(narrow=True, denied=True)
         page.goto(SITE + "/graphs/harvest-network")
