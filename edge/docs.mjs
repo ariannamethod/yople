@@ -1,7 +1,7 @@
 // Serve only the published MkDocs pages and assets from the project's Pages mirror.
 const site = "https://docs.yople.org";
 const mirror = "https://sipyourdrink-ltd.github.io/yople/manual/";
-const pages = new Set(["index", "start", "agents", "offline", "compose", "readiness", "api", "records", "verification"]);
+const pages = new Set(["index", "start", "agents", "offline", "compose", "readiness", "api", "records", "formats", "standards", "verification"]);
 const files = new Set(["robots.txt", "llms.txt", "llms-full.txt", "sitemap.xml", "search/search_index.json", "404.html"]);
 const mime = new Map([
   ["html", "text/html"], ["md", "text/markdown"], ["txt", "text/plain"],

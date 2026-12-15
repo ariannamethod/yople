@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { ChevronDown, Copy } from "lucide-react";
 import "./Practice.css";
 
-export default function Practice({ id, example }) {
-  return <Exercise key={id} id={id} example={example} />;
+export default function Practice({ id, example, locale = "en" }) {
+  return <Exercise key={id} id={id} example={example} locale={locale} />;
 }
 
-function Exercise({ id, example }) {
+function Exercise({ id, example, locale }) {
   const [interactive, setInteractive] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const [panel, setPanel] = useState("closed");
@@ -67,7 +67,7 @@ function Exercise({ id, example }) {
           </button>
         )}
       </div>
-      <p className="practice__example">{example}</p>
+      <p className="practice__example" lang={locale}>{example}</p>
       <p className="practice__message" role="status">{copyStatus}</p>
       <p className="practice__question">
         What does the evidence support? What would you check before proceeding?
@@ -86,7 +86,7 @@ function Exercise({ id, example }) {
             <ChevronDown size={17} aria-hidden="true" />
           </button>
         )}
-        <a href={url}>Answer key (JSON)</a>
+        <a href={url} hrefLang={locale}>Answer key (JSON)</a>
       </div>
       <p className="practice__message" role="status">
         {pending && "Loading the answer…"}
@@ -96,9 +96,9 @@ function Exercise({ id, example }) {
         {panel === "open" && answer && (
           <div className="practice__answer">
             <h3>What the evidence supports</h3>
-            <p>{answer.gap}</p>
+            <p lang={locale}>{answer.gap}</p>
             <h3>What to check next</h3>
-            <p>{answer.check}</p>
+            <p lang={locale}>{answer.check}</p>
           </div>
         )}
       </div>

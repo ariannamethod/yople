@@ -49,7 +49,9 @@ export function retryTime(response, now) {
 // A 200 with an unrelated or incomplete object must not be rendered as zero hits.
 function matches(value, schema) {
   if (schema.$ref) return matches(value,spec.components.schemas[schema.$ref.split("/").pop()]);
+  if (Object.hasOwn(schema,"const") && value !== schema.const) return false;
   if (schema.enum && !schema.enum.includes(value)) return false;
+  if (schema.type === undefined) return Object.hasOwn(schema,"const") || Array.isArray(schema.enum);
   if (Array.isArray(schema.type)) return schema.type.some(type => matches(value,{type}));
   if (schema.type === "array") return Array.isArray(value) && value.every(item => matches(item,schema.items));
   if (schema.type === "object") return object(value) &&

@@ -1,5 +1,13 @@
 # What’s new in Yople
 
+## v1.4.0 · 15 December 2026
+
+- **Take a complete record into another tool.** Copy or download Markdown, YAML or JSON from workflow, role, SOP, company, enterprise and graph pages. Each representation carries the stable ID, content language, sources and catalog snapshot around the unchanged record. The API, Playground, hosted and offline MCP, ZIP and Python CLI share this contract. [Formats and round-trip boundaries](https://docs.yople.org/formats/).
+- **Prepare imports for review.** The offline converter reads supported local documents through versioned adapters, records source locations and conversion losses, and writes private staging reports. It can inspect numbered Agent SOP Markdown, plain numbered outlines and n8n JSON without running source code, fetching document links or publishing records. Branching or ambiguous automation remains incomplete review material. Explicit manifests support bounded, repeatable batches.
+- **Open an export in a real reader.** The ZIP includes Python and Node examples that check downloads against a trusted local snapshot. Eligible linear briefs also have separate Schema.org HowTo JSON-LD views and field-level loss reports. HowTo preserves order and human warnings as a reading view; it does not preserve executable controls or round-trip as a complete record.
+- **Practice decisions with evidence.** A multilingual kit-lending pilot connects physical readiness, staffed pickup and return times, and an independently witnessed handoff. Further exercises distinguish observed demand, deadline capacity, snapshot quorum, complete copy inventories, protected edits, volunteer coverage, reusable packing and recurrence anchors. Fictional examples, comparison cases and source-specific rights notes accompany the records. [Community pack](docs/community.md).
+- Existing record and bundle responses remain compatible. Portable Record v1, API contract v1.1.0, MCP server v1.2.0 and the catalog snapshot identify different contracts. The plugin remains read-only. Usage collection remains disabled.
+
 ## v1.3.1 · 14 December 2026
 
 - **Find the same records online and offline.** The portable MCP `search_library` now follows the website and hosted API's search rules, including exact IDs, prefixes, language aliases and explicitly labeled fallback matches. Responses include the catalog snapshot. For example, a graph search for `harvest` selects Harvest Network consistently.

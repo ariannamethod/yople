@@ -8,11 +8,22 @@ from pathlib import Path
 REQUIRED = {
     "index.html",
     "index.json",
+    "library.json",
     "openapi.json",
     "catalog_mcp.py",
     "verify.py",
     "LICENSE",
 }
+MCP_RECORD_DIRS = {"companies", "enterprises", "graphs", "roles", "sops", "workflows"}
+
+
+def mcp_size_limit(relative: Path) -> int | None:
+    """Mirror the origin fetch limits in edge/worker.mjs. Only Astro emits the summary."""
+    if relative.as_posix() in {"index.json", "library.json", "summaries/catalog.search.json"}:
+        return 524288
+    if relative.suffix == ".json" and relative.parent.as_posix() in MCP_RECORD_DIRS:
+        return 131072
+    return None
 
 
 def verify(root: Path) -> str:
@@ -34,6 +45,10 @@ def verify(root: Path) -> str:
             continue
         if not path.is_file() or any(c in name for c in "\n\r\\"):
             raise ValueError(f"Unsupported archive entry: {name!r}")
+        if limit := mcp_size_limit(relative):
+            size = path.stat().st_size
+            if size > limit:
+                raise ValueError(f"{name} is {size} bytes, above the hosted MCP limit of {limit}")
         if name != "SHA256SUMS":
             actual[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     if missing := REQUIRED - actual.keys():

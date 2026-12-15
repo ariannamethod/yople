@@ -4,6 +4,7 @@ import { Router } from "itty-router";
 import catalog from "../build/catalog.json";
 import { collections, spec } from "./schema.mjs";
 import { playground } from "./playground.mjs";
+import { portableEnvelope, portableMime, renderPortable } from "../shared/portable.mjs";
 
 const { rows, snapshot } = catalog;
 const index = new Map(rows.map(row => [row.kind + "/" + row.id, row]));
@@ -26,29 +27,46 @@ function prefers(req, type) {
   }));
   return quality(type) > quality(json);
 }
-function send(req, data, status=200, mime=json, extra={}) {
+function send(req, data, status=200, mime=json, extra={}, raw=false) {
   const headers = new Headers({
     "Content-Type": mime + "; charset=utf-8", "Vary":"Accept",
     "X-Content-Type-Options":"nosniff", "Referrer-Policy":"no-referrer",
     "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Methods":allow,
     "Access-Control-Allow-Headers":"Accept, If-None-Match",
-    "Access-Control-Expose-Headers":"ETag, Retry-After, Link, X-Yople-Snapshot",
+    "Access-Control-Expose-Headers":"ETag, Retry-After, Link, X-Yople-Snapshot, X-Yople-Schema-Version, X-Yople-Record-SHA256, Content-Disposition",
     "X-Yople-Snapshot":snapshot, "Cache-Control":"no-store",
     "Link":'<https://api.yople.org/openapi.json>; rel="service-desc", <https://docs.yople.org/api/>; rel="service-doc"',
     ...extra
   });
-  if(status === 200 && !req.search && req.path !== "/v1/health") {
+  if(status === 200 && !headers.has("ETag") && !req.search && req.path !== "/v1/health") {
     const tag = 'W/"' + snapshot + '-' + req.path + '-' + mime + (req.path === "/openapi.json" ? '-v2"' : '-v1"');
     headers.set("ETag",tag);
     headers.set("Cache-Control","public, max-age=120, no-transform");
-    if ((req.headers.get("If-None-Match") ?? "").split(/\s*,\s*/).some(t=>t === tag || t === "*")) status=304;
   }
+  const tag=headers.get("ETag");
+  if(status===200 && tag && (req.headers.get("If-None-Match") ?? "").split(/\s*,\s*/).some(t=>t===tag || t==="W/"+tag || t==="*")) status=304;
   const empty = req.head || status === 304 || status === 204;
-  return new Response(empty ? null : mime === json ? JSON.stringify(data) : data, {status,headers});
+  return new Response(empty ? null : mime === json && !raw ? JSON.stringify(data) : data, {status,headers});
 }
 const fail = (req,status,error,extra) => send(req,{error},status,json,extra);
 const missing = req => fail(req,404,"Unknown route or record. Check the ID and collection in /v1/search.");
+function exportFormat(req) {
+  if(req.query.format!==undefined) return Object.hasOwn(portableMime,req.query.format) ? req.query.format : null;
+  const entries=(req.headers.get("Accept") || "*/*").toLowerCase().split(",").map(entry=>{
+    const [mime,...parameters]=entry.trim().split(/\s*;\s*/);
+    const quality=Number(parameters.find(p=>p.startsWith("q="))?.slice(2) ?? 1);
+    return {mime,quality:Number.isFinite(quality) && quality>=0 && quality<=1 ? quality : 0};
+  });
+  let chosen=null, best=0;
+  for(const [format,mime] of Object.entries(portableMime)) {
+    const ranges=[mime,mime.split("/")[0]+"/*","*/*"];
+    const match=ranges.map(range=>entries.filter(e=>e.mime===range)).find(list=>list.length);
+    const quality=match ? Math.max(...match.map(e=>e.quality)) : 0;
+    if(quality>best) {best=quality; chosen=format;}
+  }
+  return chosen;
+}
 function page(req, fixedKind) {
   const {q="", kind=fixedKind, limit="10", offset="0"} = req.query;
   if ((kind !== undefined && !Object.values(collections).includes(kind)) ||
@@ -104,6 +122,22 @@ router.get("/",r=>send(r,service))
   .get("/v1",r=>send(r,service))
   .get("/v1/health",r=>send(r,{status:"ok",snapshot,records:rows.length}))
   .get("/v1/search",r=>page(r))
+  .get("/v1/export/:kind/:id",async r=>{
+    const format=exportFormat(r);
+    if(!format) return fail(r,r.query.format!==undefined ? 400 : 406,"Use format=json, yaml or md, or accept a supported media type.");
+    const row=index.get(r.params.kind+"/"+r.params.id);
+    if(!row) return missing(r);
+    try {
+      const body=renderPortable(portableEnvelope(row,row.data,catalog.portable),format);
+      const bytes=new TextEncoder().encode(body);
+      const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
+      return send(r,body,200,portableMime[format],{
+        "ETag":'"'+hash+'"',"Cache-Control":"public, max-age=120, no-transform",
+        "X-Yople-Schema-Version":"1","X-Yople-Record-SHA256":row.sha256,
+        "Content-Disposition":'attachment; filename="'+row.id+'.'+format+'"'
+      },true);
+    } catch {return fail(r,503,"Portable representation unavailable.");}
+  })
   .get("/v1/graphs/:id/plan",r=>{
     const row = index.get("graph/"+r.params.id);
     if(!row) return missing(r);
@@ -147,6 +181,7 @@ export default {
     if(!/^\/[A-Za-z0-9./-]*$/.test(path) || url.pathname.includes("//")) return missing(r);
     const parts = path.split("/");
     const allowed = path==="/v1/search" ? ["kind","q","limit","offset"] :
+      parts.length===5 && parts[1]==="v1" && parts[2]==="export" ? ["format"] :
       parts.length===3 && parts[1]==="v1" && Object.hasOwn(collections,parts[2]) ? ["q","limit","offset"] : [];
     const seen = new Set();
     for(const key of url.searchParams.keys()) {

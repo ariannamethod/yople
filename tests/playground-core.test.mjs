@@ -29,7 +29,7 @@ function harness(reply = () => json(sample()), options = {}) {
 }
 
 test("the catalog matches each API operation, parameter and success representation",() => {
-  assert.equal(operations.length,22);
+  assert.equal(operations.length,23);
   for (const [path,{get:route}] of Object.entries(spec.paths)) {
     const op = operation(route.operationId);
     assert.equal(op.path,path);
@@ -294,7 +294,7 @@ components:
 test("OpenAPI JSON and YAML import resolve local parameters and authenticate only on Run",async () => {
   const {pg,calls} = harness();
   assert.ok(pg.importSpec(JSON.stringify(spec)),get(pg).error);
-  assert.equal(get(pg).imported.length,22);
+  assert.equal(get(pg).imported.length,23);
   assert.ok(pg.importSpec(yaml),get(pg).error);
   assert.equal(get(pg).imported.length,2);
   pg.patch({pathParams:{name:"figs / pears"}});

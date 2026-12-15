@@ -8,7 +8,7 @@ import Connect from "../components/Connect.jsx";
 import {siteBuild} from "../lib/site-build.js";
 import { version } from "../../package.json";
 const build = siteBuild(process.env);
-const { title, description, kind = "WebPage", dataPath, markdown, listings=[], lang="en" } = Astro.props;
+const { title, description, kind = "WebPage", dataPath, markdown, listings=[], lang="en", contentLang=lang } = Astro.props;
 const root = "https://yople.org/";
 const {nav,quick,connect,search} = translationsByLanguage[lang];
 const homeURL = entryURL(lang);
@@ -24,7 +24,7 @@ const alternates = entry ? [...locales,"x-default"].map(code => ({
 })) : [];
 const translated = lang !== "en";
 const site = {"@type":"WebSite", "@id":root+"#website", name:"Yople", url:root, inLanguage:locales};
-const page = {"@type":kind,"@id":canonical+"#page",url:canonical,inLanguage:lang,name:title,headline:title,description,
+const page = {"@type":kind,"@id":canonical+"#page",url:canonical,inLanguage:contentLang,name:title,headline:title,description,
   isPartOf:{"@id":site["@id"]},image:root+"social.png",
   ...(listings.length ? {mainEntity:{"@type":"ItemList",itemListElement:listings.map((row,i)=>({"@type":"ListItem",position:i+1,name:row.title,url:root+row.path}))}} : {})};
 const graph = [site,page];
@@ -44,11 +44,11 @@ const resources = [[playgroundURL,playgroundName],["/about",nav.about],["https:/
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="referrer" content="no-referrer"/>
-    <title>{full}</title>
-    <meta name="description" content={description}/>
+    <title lang={contentLang}>{full}</title>
+    <meta name="description" content={description} lang={contentLang}/>
     <link rel="canonical" href={canonical}/>
     {alternates.map(({code,href})=><link rel="alternate" hreflang={code} href={href}/>)}
-    {entry && <meta property="og:locale" content={languages[lang].og}/>}
+    {(entry || contentLang !== lang) && languages[contentLang] && <meta property="og:locale" content={languages[contentLang].og}/>}
     {entry && locales.filter(key=>key!==lang).map(key=><meta property="og:locale:alternate" content={languages[key].og}/>)}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
     <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog"/>

@@ -33,7 +33,7 @@ jobs:
 
   test:
     name: Python 3.12, catalog and MCP
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     outputs:
       tested-manifest: ${{ steps.tested.outputs.digest }}
@@ -52,12 +52,16 @@ jobs:
         run: python -B scripts/build.py
       - name: Install Python test dependencies
         run: |
-          python -m pip install -r requirements-test.txt
+          python -m pip install -r requirements-test.txt -r requirements-import.txt -r requirements-howto-test.txt
           python -m pip check
       - name: Check the offline reader before replacing it with the hosted site
         run: python -B -m unittest discover -s tests -v
       - name: Install the documentation toolchain
         run: python -m pip install -r docs-site/requirements.txt
+      - name: Open portable downloads with the documented Python and Markdown clients
+        run: |
+          python -c 'import markdown; assert markdown.__version__ == "3.11.4"'
+          python -B -m unittest discover -s tests -p test_portable_clients.py -v
       - name: Install locked site dependencies
         run: npm ci --ignore-scripts
       - name: Build and test the Astro site and Worker
@@ -72,7 +76,9 @@ jobs:
       - name: Verify Playground journeys and accessibility in Chromium
         env:
           SCREENSHOTS: ${{ runner.temp }}/playground-chromium
-        run: python -B tests/browser_playground.py
+        run: |
+          python -B tests/browser_playground.py
+          python -B tests/browser_exports.py
       - name: Check the exported data over MCP stdio
         run: |
           python dist/verify.py --mcp
@@ -92,7 +98,7 @@ jobs:
   package:
     name: Reproducible distribution
     needs: [static, links, test]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -145,8 +151,10 @@ jobs:
           mkdir "$RUNNER_TEMP/yople-workers"
           cp build/api.mjs "$RUNNER_TEMP/yople-workers/yople-api.mjs"
           node edge/bundle.mjs --origin > "$RUNNER_TEMP/yople-workers/yople.mjs"
+          cp edge/docs.mjs "$RUNNER_TEMP/yople-workers/yople-docs.mjs"
           node --check "$RUNNER_TEMP/yople-workers/yople-api.mjs"
           node --check "$RUNNER_TEMP/yople-workers/yople.mjs"
+          node --check "$RUNNER_TEMP/yople-workers/yople-docs.mjs"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/yople-workers/SOURCE_SHA"
           (cd "$RUNNER_TEMP/yople-workers" && sha256sum -- *.mjs SOURCE_SHA > SHA256SUMS)
       - name: Save Worker modules from the verified source

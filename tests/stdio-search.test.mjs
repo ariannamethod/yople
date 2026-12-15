@@ -41,6 +41,19 @@ const languages = [
   "בינה מלאכותית חדשות", "חדשות", "חשבונית", "משפטי", "एआई समाचार", "समाचार",
   "人工智能新闻", "新闻", "ＡＩ　ｎｅｗｓ", "ＳＯＰ－ＯＰＳ－０２", "non-profit", "non profit",
 ].flatMap(query => [add(query), add(query, "workflow")]);
+const community = [
+  ["недостающие детали", "kit-return-readiness"],
+  ["借用时段", "kit-loan-window"],
+  ["见证领取", "kit-handoff-review"],
+  ["美术课的打包清单", "reusable-session-packing"],
+  ["reusable session packing", "reusable-session-packing"],
+  ["packing list", "reusable-session-packing"],
+  ["reminder lead time", "reminder-anchor-review"],
+  ["недостающие детали договора", null],
+  ["借用时段 会议室", null],
+  ["见证领取 奖金", null],
+  ["美术课的打包清单 采购订单", null],
+].flatMap(([query, id]) => ["", "workflow"].map(kind => ({index:add(query, kind), id})));
 const fallbacks = [
   "AI news", "news AI", "AI zzznomatch", "ai backup supplier", "backup AI supplier",
   "I need help checking a backup supplier", "I need help checking zzznomatch qqqnomatch",
@@ -114,6 +127,20 @@ test("stdio whole-word, bounded prefix, missing-word and unknown-query behavior 
 
 test("stdio EN, RU, HE, HI, Chinese and NFKC queries preserve canonical results", () => {
   for (const index of languages) parity(index);
+});
+
+test("community searches find the intended workflow and respect unrelated qualifiers", () => {
+  for (const {index, id} of community) {
+    parity(index);
+    const {rows, fallback} = actual[index];
+    const {query} = queries[index];
+    assert.equal(fallback, undefined, query);
+    if (id === null) assert.deepEqual(rows, [], query);
+    else {
+      assert.equal(rows[0]?.kind, "workflow", query);
+      assert.equal(rows[0].id, id, query);
+    }
+  }
 });
 
 test("stdio AI and long-question fallback labels match without silently dropping unknown words", () => {

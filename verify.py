@@ -42,7 +42,7 @@ def verify():
             if group == "workflows":
                 ensure(record["id"] == row["id"], "Workflow ID mismatch")
                 cards[row["id"]] = record
-    ensure(len(found) == 856 and len(cards) == 378, "Wrong snapshot size")
+    ensure(len(found) == 882 and len(cards) == 390, "Wrong snapshot size")
     library = read("library.json")
     records = library["records"]
     encoded = json.dumps(records, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
@@ -83,7 +83,7 @@ async def client_test(cards):
         for pilot in ("pilot-1.json", "pilot-2.json"):
             rows = read(pilot)
             # Corpus frequencies change with new records. Keep original relevance labels.
-            ranking = read("atlas/stdio.json")[pilot]
+            ranking = read("community/stdio.json")[pilot]
             ensure(len(rows) == len(ranking) == 24, "Incomplete pilot")
             for x, expected in zip(rows, ranking):
                 ensure(x["id"] not in x["mcp"] or x["id"] in expected, "Lost pilot hit")

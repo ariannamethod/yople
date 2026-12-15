@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "roles": [
+    {
+      "role": "circulation-coordinator",
+      "title": "Community Circulation Coordinator",
+      "department": "nonprofit",
+      "reports_to": "chief-of-staff",
+      "level": "specialist",
+      "model_tier": "tier-1-reasoning",
+      "skills": [
+        "kit-reconciliation",
+        "loan-window-review",
+        "custody-receipts"
+      ],
+      "approval_gates": [
+        "external-send",
+        "money",
+        "personal-data"
+      ],
+      "locale": "en",
+      "source": "https://github.com/sipyourdrink-ltd/yople/blob/main/docs/community.md",
+      "references": [
+        "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/circulation/pages/booking.adoc"
+      ],
+      "body": "# Community Circulation Coordinator\n\n## Mission\nPrepare a reviewable lending plan for shared kits from the supplied inventory, staffing and reservation evidence.\n\n## Responsibilities\nCompare expected and returned piece identifiers. Match each return to its kit and reservation. Record readiness only when an actual return and the required turnaround are known. Compare candidate pickup and return times with staffed desk events and fixed reservations. Keep unknown facts visible.\n\n## Does not do\nDoes not reserve stock, modify inventory, contact a borrower, accept money or treat a calendar opening as physical availability. Does not accept its own handoff sheet. Does not infer personal details or copy borrower records into a public example.\n\n## Inputs\nA fictional kit request, complete piece list, actual return evidence, explicit staffing times and existing reservations.\n\n## Outputs and acceptance\nA unit readiness table and proposed loan window. Each row identifies its supplied evidence or a hold reason. An independent desk reviewer checks the correct complete kit, request and due time before recording any real collection.\n\n## Escalation\nBring missing pieces, conflicting identifiers, unavailable desk coverage or an unacknowledged handoff to chief-of-staff. Any external-send, money or personal-data action needs the applicable approval.\n"
+    }
+  ],
+  "sops": [
+    {
+      "id": "SOP-LENDING-01",
+      "title": "Shared kit readiness and handoff",
+      "owner_role": "chief-of-staff",
+      "participants": [
+        "circulation-coordinator",
+        "chief-of-staff",
+        "hr-director"
+      ],
+      "workflow": "kit-loan-window",
+      "approval_gates": [
+        "external-send",
+        "money",
+        "personal-data"
+      ],
+      "locale": "en",
+      "source": "https://github.com/sipyourdrink-ltd/yople/blob/main/docs/community.md",
+      "references": [
+        "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/circulation/pages/booking.adoc"
+      ],
+      "body": "# SOP-LENDING-01 Shared kit readiness and handoff\n\n## Purpose\nTurn supplied readiness and desk-coverage evidence into a proposed lending window and a separately reviewed handoff. This procedure is a reference, not a reservation service.\n\n## Inputs\nFictional kit and request identifiers, expected and returned piece identifiers, actual return timestamp, turnaround duration, fixed reservations, explicitly staffed pickup and return times, and a simulated desk log.\n\n## Procedure\n1. The circulation coordinator matches the actual return to the kit and reservation, reconciles every piece and records ready-at only when the evidence is complete.\n2. HR prepares the supplied desk-coverage assumptions. A staffed pickup does not imply a staffed return.\n3. The coordinator compares the requested duration and supplied candidate times with readiness, both desk events, fixed reservations and the full turnaround. Existing reservations remain fixed.\n4. A reviewer other than the preparer compares the proposed request, preparer, complete kit, due time and witnessed collection. The witness must also differ from the preparer; the reviewer may be that witness or may check another witness's record. A staged kit remains pending. Stop on a mismatched identifier or unknown timestamp.\n5. Record the local draft, discrepancies and next owner. Actual commitments, messages, payments or personal data remain behind their approval gates.\n\n## Acceptance\nOne unambiguous proposed window and an independently reviewed receipt, each tied to the same kit and request. A prepared plan is not evidence that collection occurred. Unknown outcomes remain held until reconciled against the original event.\n\n## Composition\nReadiness and staffing can be prepared independently. Window matching consumes both outputs. The final handoff review depends on the matching result and an actual collection record; it cannot accept its own draft.\n"
+    }
+  ],
+  "companies": [
+    {
+      "id": "story-kit-library",
+      "title": "Story Kit Library",
+      "locale": "en",
+      "source": "https://github.com/sipyourdrink-ltd/yople/blob/main/docs/community.md",
+      "references": [
+        "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/circulation/pages/booking.adoc"
+      ],
+      "mission": "Prepare a lending window and independently reviewed handoff for a complete community story kit.",
+      "trigger": "A fictional lending request arrives with desk coverage, return evidence and a simulated handoff log.",
+      "domain": "community lending",
+      "deliverable": "Reviewed kit handoff sheet",
+      "inputs": [
+        "Coverage assumptions",
+        "Staffed desk events",
+        "Return evidence",
+        "Kit request",
+        "Existing reservations",
+        "Simulated desk log"
+      ],
+      "nodes": [
+        {
+          "id": "desk",
+          "title": "Check desk coverage",
+          "workflow": "volunteer-service-capacity",
+          "role": "hr-director",
+          "sop": "SOP-OPS-02",
+          "depends_on": [],
+          "inputs": [
+            "Coverage assumptions"
+          ],
+          "output": "Desk coverage note",
+          "acceptance": "The aggregate capacity check is complete; it does not establish individual staffed times.",
+          "stop_if": "The supplied capacity assumptions are missing or inconsistent.",
+          "mode": "local-draft"
+        },
+        {
+          "id": "ready",
+          "title": "Reconcile the physical kit",
+          "workflow": "kit-return-readiness",
+          "role": "circulation-coordinator",
+          "sop": "SOP-LENDING-01",
+          "depends_on": [],
+          "inputs": [
+            "Return evidence"
+          ],
+          "output": "Unit readiness table",
+          "acceptance": "Every piece and the actual matching return event support ready-at.",
+          "stop_if": "Any piece, identity or timestamp is missing.",
+          "mode": "local-draft"
+        },
+        {
+          "id": "match",
+          "title": "Compare feasible windows",
+          "workflow": "kit-loan-window",
+          "role": "circulation-coordinator",
+          "sop": "SOP-LENDING-01",
+          "depends_on": [
+            "desk",
+            "ready"
+          ],
+          "inputs": [
+            "Desk coverage note",
+            "Staffed desk events",
+            "Unit readiness table",
+            "Kit request",
+            "Existing reservations"
+          ],
+          "output": "Proposed loan window",
+          "acceptance": "The aggregate note and separately supplied staffed events support the earliest candidate together with readiness and fixed buffers. The proposed receipt retains request, preparer, kit, pickup and due time.",
+          "stop_if": "No fully supported candidate remains.",
+          "mode": "local-draft"
+        },
+        {
+          "id": "handoff",
+          "title": "Review witnessed collection",
+          "workflow": "kit-handoff-review",
+          "role": "chief-of-staff",
+          "sop": "SOP-LENDING-01",
+          "depends_on": [
+            "match"
+          ],
+          "inputs": [
+            "Proposed loan window",
+            "Simulated desk log"
+          ],
+          "output": "Reviewed kit handoff sheet",
+          "acceptance": "The receipt matches the same request, preparer, kit, pickup and due time. The complete kit was collected in the supplied witnessed record. Both reviewer and witness differ from preparer; they may be the same person or two people.",
+          "stop_if": "The evidence records staging only or the reviewer is also the preparer.",
+          "mode": "human-review"
+        }
+      ]
+    }
+  ]
+}

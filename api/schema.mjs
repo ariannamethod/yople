@@ -1,3 +1,5 @@
+import portableRecordSchema from "../static/schemas/record-v1.json" with {type:"json"};
+
 export const collections = Object.freeze({
   workflows:"workflow", companies:"company", graphs:"graph", enterprises:"enterprise", roles:"role", sops:"sop"
 });
@@ -16,6 +18,7 @@ const record = {...core,data:{type:"object"}};
 const schemas = {
   Summary:object({...core,title:string}),
   Record:object({...record,snapshot:string}),
+  PortableRecord:portableRecordSchema,
   Bundle:object({...record,snapshot:string,related:array(object(record))}),
   List:object({items:array(ref("Summary")),total:number,limit:number,offset:number,
     next_offset:{type:["integer","null"]},snapshot:string}),
@@ -44,6 +47,12 @@ const paths = {
   "/v1/search":get("searchCatalog","Search public labels by all terms, then prefixes of 3+ characters. An unmatched AI qualifier can be omitted with fallback=without-ai. Long questions may return fallback=partial.",[...filters,param("kind",kind)],"List"),
   "/v1/graphs/{id}/plan":get("getGraphPlan","Inspect parallel drafts and required review stops",id,"Plan")
 };
+paths["/v1/export/{kind}/{id}"]=get("exportRecord","Download the complete portable Record v1. JSON, YAML and Markdown share the same snapshot and data. No execution.",
+  [{name:"kind",required:true,in:"path",schema:kind},...id,
+   {...param("format",{type:"string",enum:["json","yaml","md"]}),description:"Explicit format takes precedence over Accept. Otherwise negotiate Accept; default JSON."}],"PortableRecord");
+paths["/v1/export/{kind}/{id}"].get.responses[200].content["application/yaml"]={schema:string};
+paths["/v1/export/{kind}/{id}"].get.responses[200].content["text/markdown"]={schema:string};
+paths["/v1/export/{kind}/{id}"].get.responses[406]={description:"No supported representation accepted",content:{"application/json":{schema:ref("Error")}}};
 for(const [plural,singular] of Object.entries(collections)) {
   const name = singular[0].toUpperCase() + singular.slice(1);
   paths["/v1/"+plural] = get("list"+plural[0].toUpperCase()+plural.slice(1),"Browse "+plural,filters,"List");
@@ -51,7 +60,7 @@ for(const [plural,singular] of Object.entries(collections)) {
   paths["/v1/"+plural+"/{id}/bundle"] = get("bundle"+name,"Read one "+singular+" with directly linked records",id,"Bundle");
 }
 export const spec = {
-  openapi:"3.1.0",info:{title:"Yople public catalog",version:"1.0.0",
+  openapi:"3.1.0",info:{title:"Yople public catalog",version:"1.1.0",
     description:"Free read-only reference data. No execution. Use only public keywords. Back off on HTTP 429."},
   servers:[{url:"https://api.yople.org"}],security:[],externalDocs:{url:"https://docs.yople.org/"},paths,components:{schemas}
 };

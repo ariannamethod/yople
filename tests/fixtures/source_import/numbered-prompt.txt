@@ -1,0 +1,11 @@
+Inventory sketch for room π
+version: 999
+Use the fictional cabinet cards in {{SAMPLE_SCOPE}}.
+
+Output outline
+1) Blue trays awaiting labels
+2) Étiquettes déjà posées
+3) קופסאות ריקות
+
+Notes
+- Leave the cabinets unchanged.

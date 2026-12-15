@@ -1,6 +1,6 @@
 # Yople agent plugin
 
-The Yople 1.3.1 plugin packages a small skill and one read-only connection to `https://yople.org/mcp`. It helps an assistant find a workflow, inspect its sources and graph, and offer a canonical link or copyable material. It neither executes workflows nor creates another catalog service. Start with the [installation guide](https://docs.yople.org/agents/).
+The Yople 1.4.0 plugin packages a small skill and one read-only connection to `https://yople.org/mcp`. It helps an assistant find a workflow, inspect its sources and graph, and offer a canonical link or copyable material. It neither executes workflows nor creates another catalog service. Start with the [installation guide](https://docs.yople.org/agents/).
 
 ## Package and versions
 
@@ -8,10 +8,10 @@ Download [yople-agent-plugin.zip](https://yople.org/yople-agent-plugin.zip) with
 
 | Identifier | Value or source | What it identifies |
 | --- | --- | --- |
-| Product / plugin version | `1.3.1` | This product and plugin release |
+| Product / plugin version | `1.4.0` | This product and plugin release |
 | Agent Plugins format | `1.0.0` in both manifest schema URLs | Package structure, not catalog contents |
-| API contract | `1.0.0` in [API OpenAPI](https://api.yople.org/openapi.json) | Public API contract |
-| Hosted MCP server | `1.1.0` in discovery / `serverInfo` | Server implementation version |
+| API contract | `1.1.0` in [API OpenAPI](https://api.yople.org/openapi.json) | Public API contract |
+| Hosted MCP server | `1.2.0` in discovery / `serverInfo` | Server implementation version |
 | MCP protocol | Negotiated by the client | Wire protocol; not product version |
 | Catalog snapshot | `library.json.snapshot` | Public record set |
 | Record digest | Each catalog record's `sha256` | Original JSON bytes for that record |
@@ -58,7 +58,7 @@ Checked 14 December 2026 against the [official compatible-client list](https://a
 | [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins) | Yes | Unknown | Unknown |
 | [Cursor](https://cursor.com/docs/plugins) | Yes | Unknown | Unknown |
 | [GitHub Copilot](https://docs.github.com/en/copilot/concepts/customizations/plugins) | Yes | Unknown | Unknown |
-| [ChatGPT and Codex](https://developers.openai.com/plugins) | Local surfaces | Unknown | Unknown |
+| [ChatGPT and Codex](https://developers.openai.com/plugins) | Local surfaces | Codex CLI: observed in the test session; ChatGPT web: Unknown | [Codex CLI 0.177.1 with Yople 1.3.1: installed, called, removed](client-receipts/codex-20261215.md). ChatGPT web: Unknown. |
 | [Kiro](https://kiro.dev/docs/powers/) | Yes | Unknown | Unknown |
 | [Hermes Agent](https://hermesagent.com/docs/developer-guide/plugins) | Yes | Unknown | Unknown |
 | [OpenClaw](https://docs.openclaw.ai/plugins/bundles) | Yes | Unknown | Unknown |
@@ -84,16 +84,17 @@ Duet shares existing plan usage; plugin support does not guarantee remaining quo
 
 ## Verification record
 
-A clean check records client/version, exact package digest, install result, discovered skill/tools, actual call names, returned IDs and snapshots/digests, and removal readback. Keep private account identifiers, local paths, credentials and conversations out of public receipts. No native-client success is asserted by the compatibility table above.
+A clean check records client/version, exact package digest, install result, discovered skill/tools, actual call names, returned IDs and snapshots/digests, and removal readback. Keep private account identifiers, local paths, credentials and conversations out of public receipts. The [Codex CLI receipt](client-receipts/codex-20261215.md) covers the released 1.3.1 package and two tool names. Other native-client observations remain Unknown.
 
 | Available tool | Synthetic example | Native-client successful-call receipt |
 | --- | --- | --- |
-| `search_library` | `{"kind":"graph","query":"harvest","limit":3}` | Unknown |
-| `get_record` | `{"kind":"graph","id":"harvest-network"}` | Unknown |
+| `search_library` | `{"kind":"graph","query":"harvest","limit":3}` | [Codex CLI 0.177.1 / Yople 1.3.1](client-receipts/codex-20261215.md) |
+| `get_record` | `{"kind":"graph","id":"harvest-network"}` | [Codex CLI 0.177.1 / Yople 1.3.1](client-receipts/codex-20261215.md), including missing-ID error and recovery |
 | `search_workflows` | `{"query":"news","limit":1}` | Unknown |
 | `get_workflow` | `{"id":"seed-to-news-draft"}` | Unknown |
+| `export_record` | `{"kind":"graph","id":"harvest-network","format":"json"}` | Unknown |
 
-Advertising four tools does not prove four calls. Initialization, `tools/list`, HTTP health and a successful `tools/call` are distinct evidence. To verify the main journey, explicitly request a search, read the returned record and its graph/sources, then open or copy its canonical link. Preserve exact returned IDs and case. Inspect the inputs, parallel groups and human review stops without running the workflow. Record only the calls observed.
+Advertising tools does not prove successful calls. Initialization, `tools/list`, HTTP health and a successful `tools/call` are distinct evidence. To verify the main journey, explicitly request a search, read the returned record and its graph/sources, then open or copy its canonical link. Preserve exact returned IDs and case. Inspect the inputs, parallel groups and human review stops without running the workflow. Record only the calls observed. The additive `export_record` tool provides JSON, YAML and Markdown; installation proof for an older client session does not establish that this new tool was called.
 
 ## Fallback and removal boundaries
 

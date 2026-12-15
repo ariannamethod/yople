@@ -70,7 +70,9 @@ class LegalPages(unittest.TestCase):
                     path = (file.parent / url.path).resolve()
                     # The catalog and licensing files sit beside legal/ after packaging.
                     if path.parent == LEGAL.parent:
-                        self.assertIn(path.name, {"index.html", "LICENSE", *NOTICES})
+                        self.assertIn(path.name, {"index.html", "LICENSE", "ATTRIBUTION.md", *NOTICES})
+                        if path.name == "ATTRIBUTION.md":
+                            self.assertTrue((ROOT / path.name).is_file())
                     else:
                         self.assertIn(LEGAL, path.parents)
                         self.assertTrue(path.is_file(), path)
@@ -148,7 +150,9 @@ class LegalPages(unittest.TestCase):
 
     def test_playground_data_flow(self):
         privacy = (LEGAL / "privacy/index.html").read_text(encoding="utf-8")
-        for phrase in ("API Playground", "local storage", "tab’s memory", "response bodies", "does not proxy", "cannot recognize every secret", "CORS"):
+        for phrase in ("API Playground", "local storage", "in memory", "Basic Auth username",
+                       "authentication settings", "Running a request sends", "response bodies",
+                       "does not proxy", "cannot recognize every secret", "CORS"):
             self.assertIn(phrase, privacy)
 
     def test_upstream_notices(self):

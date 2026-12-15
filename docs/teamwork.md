@@ -10,6 +10,13 @@ This collection cites the [O*NET® 31.0 Database](https://www.onetcenter.org/dat
 
 ## Scope of evidence
 
+Five supplementary citations have two dated digests for the same pinned URL. The
+supplement's `hash_basis: raw-file` identifies the upstream file bytes verified
+on 15 December 2026. The earlier source receipt has `hash_basis: unknown` because
+its captured input was not retained. Both values remain in the register. An
+unknown historical digest must not be used as a raw-file integrity check; new
+captures must record their hash basis. This clarification changes no exercise.
+
 The [task statements](https://www.onetcenter.org/dl_files/database/db_31_0_csv/task_statements.csv) and [task-to-activity links](https://www.onetcenter.org/dl_files/database/db_31_0_csv/tasks_to_dwas.csv) are keyed by occupation and task. DWA means Detailed Work Activity. An activity match identifies similar work. A theme match supports the occupational setting only. Neither demonstrates demand for this particular exercise or the validity of its algorithm.
 
 | Exercise | Occupation / task | DWA | Evidence |

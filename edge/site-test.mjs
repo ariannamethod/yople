@@ -105,7 +105,8 @@ assert.equal((await visit("/", {method: "POST"})).status, 405);
 assert.equal((await visit("/mcp")).status, 405);
 const rpc = await visit("/mcp", { method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) });
-assert.equal((await rpc.json()).result.tools.length, 4);
+assert.deepEqual((await rpc.json()).result.tools.map(t => t.name),
+  ["search_workflows", "get_workflow", "search_library", "get_record", "export_record"]);
 assert.equal((await visit("/index.json", {method: "OPTIONS"})).status, 204);
 assert.equal(calls.length, before);
 assert.equal((await visit("/yople.zip", {method:"HEAD"})).body, null);

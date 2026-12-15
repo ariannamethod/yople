@@ -13,6 +13,7 @@ from mcp.server.mcpserver.exceptions import ResourceError
 from mcp.types import ToolAnnotations
 
 from catalog_search import create_search, keywords
+from portable_record import MEDIA_TYPES, load_record, serialize
 
 ROOT = Path(__file__).resolve().parent
 SERVER = MCPServer("Yople", log_level="WARNING")
@@ -328,6 +329,22 @@ def get_record(kind: str, id: str) -> dict[str, Any]:
     if data.get("role" if kind == "role" else "id") != r["id"]:
         raise ResourceError("Record ID mismatch")
     return {**{k: r[k] for k in ("kind", "id", "url", "sha256")}, "data": data}
+
+
+@SERVER.tool(annotations=READ_ONLY)
+def export_record(kind: str, id: str, format: str) -> dict[str, Any]:
+    """Export one public record as json, yaml or md with schema, snapshot and provenance. No execution."""
+    if format not in MEDIA_TYPES:
+        raise ResourceError("Unsupported format; use json, yaml or md")
+    # Use the same case-insensitive lookup as get_record; preserve exact public ID.
+    record = get_record(kind, id)
+    try:
+        doc = load_record(ROOT, kind, record["id"])
+        content = serialize(doc, format)
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        raise ResourceError("Export unavailable or content integrity check failed") from exc
+    return {"schema_version": 1, **{k: doc[k] for k in ("kind", "id", "snapshot", "sha256", "url")},
+            "format": format, "media_type": MEDIA_TYPES[format], "content": content}
 
 
 @SERVER.resource("catalog://index", mime_type="application/json")

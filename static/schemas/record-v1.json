@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yople.org/schemas/record-v1.json",
+  "title": "Yople portable Record v1",
+  "description": "The existing public Record with version, locale, catalog snapshot and provenance. sha256 covers source-file bytes, not this envelope. JSON values use safe integers; no workflow execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mode",
+    "locale",
+    "snapshot",
+    "kind",
+    "id",
+    "url",
+    "sha256",
+    "data",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "mode": {
+      "const": "reference-only"
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
+    "snapshot": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "kind": {
+      "enum": [
+        "workflow",
+        "role",
+        "sop",
+        "company",
+        "enterprise",
+        "graph"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$"
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://[^\\s]+$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "data": {
+      "type": "object",
+      "description": "Unmodified existing public catalog record. Kind-specific publication checks remain in the catalog builder."
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_path",
+        "hash_basis",
+        "source",
+        "source_revision",
+        "source_verified",
+        "license",
+        "notices",
+        "references"
+      ],
+      "properties": {
+        "record_path": {
+          "type": "string"
+        },
+        "hash_basis": {
+          "const": "raw-file"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "source_revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "source_verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^https://[^\\s]+$"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^https://[^\\s]+$"
+          }
+        }
+      }
+    }
+  }
+}

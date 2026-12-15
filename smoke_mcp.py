@@ -54,13 +54,14 @@ async def smoke(root: Path) -> None:
     fixture(root)
     script = shutil.copy(Path(__file__).with_name("catalog_mcp.py"), root)
     shutil.copy(Path(__file__).with_name("catalog_search.py"), root)
+    shutil.copy(Path(__file__).with_name("portable_record.py"), root)
     params = StdioServerParameters(
         command=sys.executable, args=["-B", script], cwd=root.parent
     )
     async with stdio_client(params) as streams, ClientSession(*streams) as client:
         init = await client.initialize()
         tools = (await client.list_tools()).tools
-        assert {x.name for x in tools} == {"search_workflows", "get_workflow", "search_library", "get_record"}
+        assert {x.name for x in tools} == {"search_workflows", "get_workflow", "search_library", "get_record", "export_record"}
         assert all(x.annotations.read_only_hint for x in tools)
 
         async def search(query, **kwargs):

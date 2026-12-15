@@ -6,6 +6,8 @@ import { collections } from "./schema.mjs";
 
 const read = path => readFileSync(path, "utf8");
 const { records, snapshot } = JSON.parse(read("dist/library.json"));
+const portable = JSON.parse(read("dist/exports/v1/context.json"));
+if (portable.schema_version !== 1 || portable.snapshot !== snapshot) throw Error("Portable context differs from catalog");
 const seen = new Set();
 const rows = records.map(({ path, ...meta }) => {
   const { kind, id, sha256 } = meta;
@@ -20,7 +22,7 @@ const rows = records.map(({ path, ...meta }) => {
   return { ...meta, data };
 });
 mkdirSync("build", {recursive:true});
-writeFileSync("build/catalog.json", JSON.stringify({snapshot, rows}));
+writeFileSync("build/catalog.json", JSON.stringify({snapshot, rows, portable}));
 const bundle = await rolldown({ input: "api/worker.mjs" });
 try {
   const license = read("node_modules/itty-router/LICENSE");

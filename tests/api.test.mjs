@@ -26,7 +26,7 @@ test("JSON service index, API description and schema-backed examples",async()=>{
     assert(!ids.has(ops.get.operationId));
     ids.add(ops.get.operationId);
     const sample = records.find(r=>path.startsWith("/v1/"+r.path.split("/")[0]+"/"));
-    const response = await json(path.replace("{id}",sample?.id));
+    const response = await json(path.replace("{kind}","workflow").replace("{id}",sample?.id ?? "seed-to-news-draft"));
     const schema = ops.get.responses[200].content["application/json"].schema.$ref.split("/").pop();
     for (const key of spec.components.schemas[schema].required) assert(Object.hasOwn(response,key),path+" "+key);
   }

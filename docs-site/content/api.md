@@ -30,6 +30,7 @@ Read `local_draft_waves` alongside `requires_review_or_waits`. The plan describe
 | `/v1/{collection}/{id}` | One record with metadata, or Markdown on request |
 | `/v1/{collection}/{id}/bundle` | Record with related material in one response |
 | `/v1/graphs/{id}/plan` | Draft schedule, inputs, nodes and reviews |
+| `/v1/export/{kind}/{id}?format=json` | [Portable record](formats.md) as JSON, YAML or Markdown |
 
 Use a [singular kind and plural collection](records.md). To read a single card as text, request Markdown explicitly.
 
@@ -82,7 +83,7 @@ curl -fsS -H 'Accept: text/markdown' https://docs.yople.org/readiness/
 
 The operation list comes from this API’s OpenAPI 3.1 contract. Search, plan and bundle examples are ready to edit. The editor, response and request history stay on one page. You can copy the response or export cURL, Python, JavaScript and Rust without running the exported code.
 
-Drafts, saved requests and bounded history stay in local browser storage; response bodies are not persisted. Authentication values stay in tab memory and are bound to the selected API origin. Reload and request changes can require re-entry. Exported code uses placeholders for recognized credential fields. Review free text before sharing: arbitrary secret recognition is not guaranteed.
+Drafts, saved requests and bounded history stay in local browser storage; response bodies are not persisted. A Basic Auth username can be saved with the request. The tab keeps passwords, bearer tokens and API key values in memory for the selected origin and authentication settings. Running a request sends them to that origin. Reloading or changing the origin or authentication settings clears those values. Exported code uses placeholders for recognized credential fields. Review free text before sharing: arbitrary secret recognition is not guaranteed.
 
 Import one cURL command, paste an OpenAPI document, choose a file or load an HTTPS OpenAPI URL. Imports prepare the editor; they do not run the described operation. Remote APIs must support CORS for your Playground origin. When a server blocks browser access, copy cURL or import a downloaded schema file. Browser security does not need to be disabled.
 

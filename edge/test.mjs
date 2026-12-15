@@ -79,7 +79,9 @@ async function bundle(read) {
     assert.equal(digest(contents), r.sha256);
     if (r.kind !== "workflow") assets[r.path] = contents;
   }
-  const json = JSON.stringify({ workflows, cards, records, snapshot, assets });
+  const context = index.roles ? JSON.parse(read("exports/v1/context.json")) : undefined;
+  if (context) assert.equal(context.snapshot, snapshot);
+  const json = JSON.stringify({ workflows, cards, records, snapshot, assets, context });
   assert(!json.includes("NEVER_EXPOSE"));
   const encoded = pack(json);
   const source = mirror(encoded);
@@ -149,7 +151,7 @@ assert.equal((await send(worker, "initialize", { protocolVersion: legacy })).res
 await send(worker, "notifications/initialized", {}, { notify: true, status: 202 });
 assert.equal((await send(worker, "server/discover", {}, modern)).result.supportedVersions[0], current);
 assert.equal((await send(worker, "tools/list", {}, modern)).result.cacheScope, "public");
-assert.deepEqual((await send(worker, "tools/list")).result.tools.map(t => t.name), ["search_workflows", "get_workflow", "search_library", "get_record"]);
+assert.deepEqual((await send(worker, "tools/list")).result.tools.map(t => t.name), ["search_workflows", "get_workflow", "search_library", "get_record", "export_record"]);
 assert.equal((await send(worker, "missing", {}, { ...modern, status: 404 })).error.code, -32601);
 assert.equal((await get(worker, id, { ...modern, headers: { "Mcp-Name": "wrong" }, status: 400 })).error.code, -32020);
 assert.equal((await send(worker, "ping", {}, { headers: { "MCP-Protocol-Version": "1900-01-01" }, status: 400 })).error.code, -32022);
@@ -195,10 +197,18 @@ for (const { kind, id } of records) {
   const out = await call(frozen.default, "get_record", { kind, id }, modern);
   assert.equal(out.result.structuredContent?.id, id);
   assert.equal(out.result.structuredContent.data[kind === "role" ? "role" : "id"], id);
+  for (const format of ["json", "yaml", "md"]) {
+    const exported = await call(frozen.default, "export_record", { kind, id, format }, modern);
+    assert(!exported.result.isError, `${kind}/${id}/${format}`);
+    const result = exported.result.structuredContent;
+    assert.equal(result.snapshot, JSON.parse(readFileSync(join(dir, "library.json"), "utf8")).snapshot);
+    const row = records.find(r => r.kind === kind && r.id === id);
+    assert.equal(result.content, readFileSync(join(dir, "exports/v1", row.path.replace(/\.json$/, "." + format)), "utf8"));
+  }
 }
 assert.equal(calls.length, 0);
 if (dir) {
-  for (const path of ["library.json", "summaries/catalog.search.json", "graphs/harvest-network.json"])
+  for (const path of ["library.json", "summaries/catalog.search.json", "graphs/harvest-network.json", "exports/v1/context.json"])
     files[path] = readFileSync(join(dir, path), "utf8");
   const hit = await call(worker, "search_library", { query: "harvest", kind: "graph" });
   assert.equal(hit.result.structuredContent.rows[0].kind, "graph");
@@ -209,6 +219,12 @@ if (dir) {
   const args = { kind: "graph", id: "harvest-network" };
   const graph = await call(worker, "get_record", args);
   assert(graph.result.structuredContent.data.schedule.local_draft_waves.length);
+  const exported = await call(worker, "export_record", {...args, format:"yaml"});
+  assert.equal(exported.result.structuredContent.content, readFileSync(join(dir, "exports/v1/graphs/harvest-network.yaml"), "utf8"));
+  assert.equal((await call(worker, "export_record", {...args, format:"js"})).error.code, -32602);
+  files["exports/v1/context.json"] = files["exports/v1/context.json"].replace(JSON.parse(files["library.json"]).snapshot, "0".repeat(64));
+  assert((await call(worker, "export_record", {...args, format:"json"})).result.isError);
+  assert(!(await call(worker, "get_record", args)).result.isError);
   files["graphs/harvest-network.json"] += " ";
   assert((await call(worker, "get_record", args)).result.isError);
   for (const bad of [{kind:"answer", id}, {...args, id:"../index"}, {kind:"company"}, {...args,extra:1}])

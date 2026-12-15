@@ -44,6 +44,65 @@ export interface Record {
   snapshot: string;
 }
 
+export type PortableRecordKind = typeof PortableRecordKind[keyof typeof PortableRecordKind];
+
+
+export const PortableRecordKind = {
+  workflow: 'workflow',
+  role: 'role',
+  sop: 'sop',
+  company: 'company',
+  enterprise: 'enterprise',
+  graph: 'graph',
+} as const;
+
+/**
+ * Unmodified existing public catalog record. Kind-specific publication checks remain in the catalog builder.
+ */
+export type PortableRecordData = { [key: string]: unknown };
+
+export type PortableRecordProvenance = {
+  record_path: string;
+  hash_basis: 'raw-file';
+  /** @pattern ^https://[^\s]+$ */
+  source: string;
+  /**
+     * @nullable
+     * @pattern ^[a-f0-9]{40}$
+     */
+  source_revision: string | null;
+  /** @nullable */
+  source_verified: boolean | null;
+  /** @minLength 1 */
+  license: string;
+  /** @items.pattern ^https://[^\s]+$ */
+  notices: string[];
+  /** @items.pattern ^https://[^\s]+$ */
+  references: string[];
+};
+
+/**
+ * The existing public Record with version, locale, catalog snapshot and provenance. sha256 covers source-file bytes, not this envelope. JSON values use safe integers; no workflow execution.
+ */
+export interface PortableRecord {
+  schema_version: 1;
+  mode: 'reference-only';
+  /** @pattern ^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$ */
+  locale: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  snapshot: string;
+  kind: PortableRecordKind;
+  /** @pattern ^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$ */
+  id: string;
+  /** @pattern ^https://[^\s]+$ */
+  url: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sha256: string;
+  /** Unmodified existing public catalog record. Kind-specific publication checks remain in the catalog builder. */
+  data: PortableRecordData;
+  provenance: PortableRecordProvenance;
+}
+
 export type BundleKind = typeof BundleKind[keyof typeof BundleKind];
 
 
@@ -164,6 +223,20 @@ export const SearchCatalogKind = {
   enterprise: 'enterprise',
   role: 'role',
   sop: 'sop',
+} as const;
+
+export type ExportRecordParams = {
+  /** Explicit format takes precedence over Accept. Otherwise negotiate Accept; default JSON. */
+  format?: ExportRecordFormat;
+};
+
+export type ExportRecordFormat = typeof ExportRecordFormat[keyof typeof ExportRecordFormat];
+
+
+export const ExportRecordFormat = {
+  json: 'json',
+  yaml: 'yaml',
+  md: 'md',
 } as const;
 
 export type ListWorkflowsParams = {
@@ -539,6 +612,102 @@ export const getGraphPlan = async (id: string, options?: RequestInit): Promise<g
 
   const data: getGraphPlanResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as getGraphPlanResponse
+}
+
+
+
+export type exportRecordResponse200ApplicationJson = {
+  data: PortableRecord
+  status: 200
+}
+
+export type exportRecordResponse200ApplicationYaml = {
+  data: string
+  status: 200
+}
+
+export type exportRecordResponse200TextMarkdown = {
+  data: string
+  status: 200
+}
+
+export type exportRecordResponse304 = {
+  data: void
+  status: 304
+}
+
+export type exportRecordResponse400 = {
+  data: Error
+  status: 400
+}
+
+export type exportRecordResponse404 = {
+  data: Error
+  status: 404
+}
+
+export type exportRecordResponse406 = {
+  data: Error
+  status: 406
+}
+
+export type exportRecordResponse429 = {
+  data: Error
+  status: 429
+}
+
+export type exportRecordResponse503 = {
+  data: Error
+  status: 503
+}
+
+export type exportRecordResponseSuccess = (exportRecordResponse200ApplicationJson | exportRecordResponse200ApplicationYaml | exportRecordResponse200TextMarkdown) & {
+  headers: Headers;
+};
+export type exportRecordResponseError = (exportRecordResponse304 | exportRecordResponse400 | exportRecordResponse404 | exportRecordResponse406 | exportRecordResponse429 | exportRecordResponse503) & {
+  headers: Headers;
+};
+
+export type exportRecordResponse = (exportRecordResponseSuccess | exportRecordResponseError)
+
+export const getExportRecordUrl = (kind: 'workflow' | 'company' | 'graph' | 'enterprise' | 'role' | 'sop',
+    id: string,
+    params?: ExportRecordParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/export/${encodeURIComponent(String(kind))}/${encodeURIComponent(String(id))}?${stringifiedParams}` : `/v1/export/${encodeURIComponent(String(kind))}/${encodeURIComponent(String(id))}`
+}
+
+/**
+ * @summary Download the complete portable Record v1. JSON, YAML and Markdown share the same snapshot and data. No execution.
+ */
+export const exportRecord = async (kind: 'workflow' | 'company' | 'graph' | 'enterprise' | 'role' | 'sop',
+    id: string,
+    params?: ExportRecordParams, options?: RequestInit): Promise<exportRecordResponse> => {
+
+  const res = await fetch(getExportRecordUrl(kind,id,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+  const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: exportRecordResponse['data'] = body ? (contentType.includes('json') ? JSON.parse(body) : body) : body !== null && contentType && !contentType.includes('json') ? body : {}
+  return { data, status: res.status, headers: res.headers } as exportRecordResponse
 }
 
 

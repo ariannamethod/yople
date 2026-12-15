@@ -12,6 +12,9 @@ from discovery import build as discover
 import library
 import organizations
 import agent_plugin
+import portable
+import community
+import howto
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://yople.org/"
@@ -19,6 +22,11 @@ PUBLIC = (
     "catalog_mcp.py", "catalog_search.py", "smoke_mcp.py", "verify.py", "requirements-test.txt",
     "pilot-1.json", "pilot-2.json", "LICENSE", "NOTICE", "NOTICE-org-kit",
     "openapi.json", "ATTRIBUTION.md", "README.md",
+    "portable_record.py", "export_record.py", "import_record.py", "import_batch.py", "source_adapters.py", "prompt_adapter.py", "requirements-import.txt", "howto_projection.py",
+)
+PUBLIC_PATHS = (
+    "examples/portable/read.py", "examples/portable/read.mjs", "shared/portable.mjs",
+    "src/lib/playground/generated/yople.ts", "docs/portable-clients.md", "docs/howto.md",
 )
 
 
@@ -77,7 +85,7 @@ def add_practice(out, collection):
     """Keep fictional inputs separate from keys in the browser and the archive."""
     source = ROOT / collection
     rows = library.read(ROOT / "data" / f"{collection}.json")
-    if collection in ("fieldwork", "teamwork", "atlas"):
+    if collection in ("fieldwork", "teamwork", "atlas", "community"):
         keys = library.read(source / "keys.json")
         library.require(keys.keys() == {row["id"] for row in rows}, f"Mismatched {collection} keys")
         library.require(all("answer" not in row for row in rows), f"Keep answers out of {collection} cards")
@@ -94,6 +102,9 @@ def add_practice(out, collection):
     if collection == "atlas":
         for name in ("sources.json", "stdio.json"):
             shutil.copyfile(source / name, dest / name)
+    if collection == "community":
+        for name in ("sources.json", "stdio.json", "composition.json"):
+            shutil.copyfile(source / name, dest / name)
     for wid, cases in inputs.items():
         library.save(dest / f"{wid}.json", {"workflow": wid, "examples": cases})
     shutil.copyfile(source / "expected.json", out / "answers" / f"{collection}.json")
@@ -104,7 +115,7 @@ def build(out):
         src = ROOT / folder
         if any(p.is_symlink() for p in src.rglob("*")):
             raise ValueError(f"Link in {folder}")
-        shutil.copytree(src, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("pilot.json", "practice.json", "fieldwork.json", "teamwork.json", "atlas.json"))
+        shutil.copytree(src, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("pilot.json", "practice.json", "fieldwork.json", "teamwork.json", "atlas.json", "community.json"))
     pilots = library.read(ROOT / "data/pilot.json")
     library.extend(out, pilots)
     examples = json.loads((ROOT / "docs/pilot.md").read_text(encoding="utf8").split("```json\n")[1].split("```")[0])
@@ -112,10 +123,18 @@ def build(out):
     library.save(out / "answers/controls.json", examples)
     for collection in ("practice", "fieldwork", "teamwork", "atlas"):
         add_practice(out, collection)
+    community.stage(out, ROOT / "community")
+    add_practice(out, "community")
     organizations.build(out)
     library.publish_library(out)
+    portable.build(out)
+    howto.build(out)
     for name in PUBLIC:
         shutil.copyfile(ROOT / name, out / name)
+    for name in PUBLIC_PATHS:
+        target = out / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, target)
     (out / ".nojekyll").touch()
     subprocess.run([sys.executable, "-B", str(out / "verify.py")], check=True)
     reader(out)

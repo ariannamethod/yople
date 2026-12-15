@@ -116,11 +116,15 @@ export default {
       headers.append("Link", '<' + canonical + path + '.md>; rel="alternate"; type="text/markdown"');
     if (key.endsWith(".md")) {
       headers.set("Content-Type", "text/markdown; charset=utf-8");
-      if (key.includes("/") && !key.startsWith("press/"))
+      if (key.includes("/") && !key.startsWith("press/") && !key.startsWith("exports/"))
         headers.append("Link", '<' + canonical + '/' + key.slice(0, -3) + '>; rel="alternate"; type="text/html"');
     }
     if (key.endsWith(".html")) headers.set("Content-Type", "text/html; charset=utf-8");
     if (key.endsWith(".json") && !catalog) headers.set("content-type", "application/json; charset=utf-8");
+    if (key.endsWith(".jsonld")) headers.set("Content-Type", "application/ld+json; charset=utf-8");
+    if (key.endsWith(".yaml")) headers.set("Content-Type", "application/yaml; charset=utf-8");
+    if (key.startsWith("exports/v1/") && /\.(json|yaml|md)$/.test(key))
+      headers.set("Content-Disposition", 'attachment; filename="' + key.split("/").pop() + '"');
     if (key.startsWith("press/")) {
       if (key.endsWith(".webp")) headers.set("Content-Type", "image/webp");
       if (key.endsWith(".svg")) headers.set("Content-Type", "image/svg+xml");

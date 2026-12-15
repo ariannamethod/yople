@@ -76,7 +76,7 @@ export default function Directory({ items, snapshot, labels, lang, departments }
     <section className="directory" data-snapshot={snapshot} aria-label={labels.directory}>
       <p className="search-hint" id="search-scope">
         {labels.scope}
-        {lang!=="en" && <> <span lang="en">English</span> {labels.help}</>}
+        {lang !== "en" && <> {labels.help}</>}
       </p>
       <form className="dir-filters" role="search" onSubmit={submit}>
         <div className="dir-search">
@@ -116,9 +116,9 @@ export default function Directory({ items, snapshot, labels, lang, departments }
       <ol id="results" className="dir-list" ref={list}>
         {results.slice(0, limit).map((item, i) => (
           <li key={item.id}>
-            <a href={"/workflows/" + item.id} hrefLang="en">
+            <a href={"/workflows/" + item.id} hrefLang={item.locale}>
               <span className="dir-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-              <span className="dir-title" lang="en">{item.title}</span>
+              <span className="dir-title" lang={item.locale}>{item.title}</span>
               <span className="dir-area">{departmentName(department || item.departments[0])}</span>
               <span className="dir-count"><b aria-hidden="true">{item.stages}</b><span>{phrase(labels.stepCount,item.stages)}</span></span>
               <ArrowUpRight size={17} strokeWidth={1.6} aria-hidden="true" />
