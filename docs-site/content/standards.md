@@ -23,7 +23,7 @@ would impose an order the author never required. Use the full record there.
   Compare `projection_sha256` with the downloaded document. To import the
   workflow, use the complete JSON linked by `isBasedOn`.
 
-In the snapshot starting with `406e3b8f583d`, 235 of 390 workflows qualified.
+In the snapshot starting with `9b7cd484bd7c`, 235 of 390 workflows qualified.
 The converter declined 135 nonlinear briefs and 20 graphs without instructions.
 [RDFLib 7.6.0](https://pypi.org/project/rdflib/7.6.0/) read all 235 documents.
 This one-reader check guarantees neither full [Schema.org 30.1](https://schema.org/version/30.1/)

@@ -14,7 +14,7 @@ authorizes an action.
 
 ## Check the built catalog
 
-In the snapshot starting with `406e3b8f583d`, 235 of 390 workflows qualified.
+In the snapshot starting with `9b7cd484bd7c`, 235 of 390 workflows qualified.
 The builder declined 135 nonlinear briefs and 20 graphs without instructions.
 These counts describe one snapshot. Use `exports/howto-v1/index.json` from
 your own build for the applicable IDs, reasons and file hashes.

@@ -92,6 +92,7 @@ A clean check records client/version, exact package digest, install result, disc
 | `get_record` | `{"kind":"graph","id":"harvest-network"}` | Unknown |
 | `search_workflows` | `{"query":"news","limit":1}` | Unknown |
 | `get_workflow` | `{"id":"seed-to-news-draft"}` | Unknown |
+| `export_record` | `{"kind":"graph","id":"harvest-network","format":"json"}` | Unknown |
 
 Advertising tools does not prove successful calls. Initialization, `tools/list`, HTTP health and a successful `tools/call` are distinct evidence. To verify the main journey, explicitly request a search, read the returned record and its graph/sources, then open or copy its canonical link. Preserve exact returned IDs and case. Inspect the inputs, parallel groups and human review stops without running the workflow. Record only the calls observed. The additive `export_record` tool provides JSON, YAML and Markdown; installation proof for an older client session does not establish that this new tool was called.
 
