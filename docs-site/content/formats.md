@@ -59,6 +59,22 @@ Choose **exportRecord**, fill in kind and ID, then choose a format and press Sen
 The request is not sent when you select the operation. YAML and Markdown
 responses remain plain text, and download with their own extensions.
 
+## MCP
+
+Call `export_record` with `kind`, `id` and `format` (`json`, `yaml` or `md`).
+Its `content` string is the same representation as Download. The result also
+includes `schema_version`, `snapshot`, `sha256`, `url` and `media_type` so a client
+can check identity before saving it. Both hosted HTTP and offline stdio use this
+contract. `get_record` and `get_workflow` retain their existing response shapes.
+
+```json
+{"kind":"graph","id":"harvest-network","format":"yaml"}
+```
+
+An unsupported format is an argument error; an unknown ID or failed integrity
+check is a tool error. Correct the request or restore a verified catalog before
+retrying. These tools read reference material only.
+
 ## Offline ZIP and CLI
 
 Unpack a [released Yople ZIP](https://github.com/sipyourdrink-ltd/yople/releases)
@@ -75,6 +91,38 @@ The CLI checks the source file's digest and the snapshot before rendering. The
 `exports/v1/` directory already contains the same representations for all six
 kinds. A missing record or mismatched digest fails without writing a partial
 record to standard output.
+
+## Import into private staging
+
+The ZIP includes `import_record.py`. It reads a single local file; it does not
+fetch document links, run code, install dependencies or publish records.
+
+```sh
+python3 import_record.py harvest-network.md --adapter portable-md@1 --staging ./private-review
+python3 import_record.py role.json --adapter portable-json@1 --staging ./private-review
+```
+
+For YAML, explicitly install `requirements-import.txt` in your chosen environment
+before selecting `portable-yaml@1`. JSON and Markdown need no extra dependency.
+The YAML adapter accepts the quoted-string subset produced by Yople, not arbitrary
+application configuration. It rejects tags, aliases, merge keys, multiple documents
+and ambiguous plain strings such as `on` or a date.
+
+Each content-addressed staging report records the adapter and converter versions,
+source-byte digest, step-to-source mapping, validation, losses and manual review
+tasks. Repeating an identical import reuses its file. Existing different bytes
+are never overwritten. Keep this directory private and outside your publication
+tree; source text may have redistribution restrictions.
+
+`markdown-headings@1` can extract level-two headings and their text into an
+incomplete draft using the existing workflow fields. It does not infer roles,
+approval gates, dependencies or a catalog snapshot. Its validation remains false
+until an editor supplies the missing fields and completes catalog admission.
+Even a valid portable envelope still needs original-file integrity and rights
+checks before admission. Importing a document is not acceptance of its instructions.
+
+Binary DOCX/PDF files, scanned pages and unstructured prose require extraction
+and human review. No exact conversion or OCR capability is claimed.
 
 ## Limits
 

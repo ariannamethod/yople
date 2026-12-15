@@ -1,4 +1,5 @@
 import { createSearch } from "../shared/search.mjs";
+import { portableEnvelope, portableMime, renderPortable } from "../shared/portable.mjs";
 // Stateless JSON responses on /mcp. Bundle with test.mjs to avoid all upstream I/O.
 const SNAPSHOT = /* YOPLE_SNAPSHOT */ null;
 const SOURCE = "https://sipyourdrink-ltd.github.io/yople/";
@@ -6,7 +7,7 @@ const LEGACY = "2025-11-25";
 const MODERN = "2026-07-28";
 const supported = [MODERN, LEGACY, "2025-06-18", "2025-03-26"];
 const meta = "io.modelcontextprotocol/";
-const serverInfo = { name: "yople", version: "1.1.0" };
+const serverInfo = { name: "yople", version: "1.2.0" };
 const capabilities = { tools: { listChanged: false } };
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const folders = new Map([["company", "companies"], ["graph", "graphs"], ["enterprise", "enterprises"],
@@ -38,6 +39,13 @@ const tools = [
     annotations,
     inputSchema: { type: "object", required: ["kind", "id"], additionalProperties: false, properties: {
       kind: kindSchema, id: { type: "string", pattern: "^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$", maxLength: 128 }
+    }}
+  }, {
+    name: "export_record", description: "Export one digest-checked public record as JSON, YAML or Markdown. Returns schema version, snapshot, provenance and text. Read-only; no workflow execution or publication.",
+    annotations,
+    inputSchema: { type: "object", required: ["kind", "id", "format"], additionalProperties: false, properties: {
+      kind: kindSchema, id: { type: "string", pattern: "^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$", maxLength: 128 },
+      format: { type: "string", enum: ["json", "yaml", "md"] }
     }}
   }
 ];
@@ -132,6 +140,14 @@ async function libraryRequest(base, name, args) {
   if (row.path !== folders.get(args.kind) + "/" + row.id + ".json") throw Error("Unexpected path");
   const raw = SNAPSHOT && (args.kind === "workflow" ? SNAPSHOT.cards[row.id] : SNAPSHOT.assets[row.path]);
   const data = await checked(base, row, raw);
+  if (name === "export_record") {
+    const context = SNAPSHOT?.context ?? JSON.parse(decode.decode(await asset(base, "exports/v1/context.json", 16384)));
+    if (context.snapshot !== snapshot) throw Error("Export context snapshot mismatch");
+    const doc = portableEnvelope(row, data, context);
+    return { schema_version: 1, kind: row.kind, id: row.id, format: args.format,
+      media_type: portableMime[args.format], snapshot, sha256: row.sha256, url: row.url,
+      content: renderPortable(doc, args.format) };
+  }
   return { kind: row.kind, id: row.id, sha256: row.sha256, url: row.url, data };
 }
 
@@ -151,7 +167,7 @@ function validArguments(tool, args) {
 }
 
 async function invoke(base, name, args) {
-  if (name === "search_library" || name === "get_record") return libraryRequest(base, name, args);
+  if (["search_library", "get_record", "export_record"].includes(name)) return libraryRequest(base, name, args);
   const path = name === "search_workflows" ? "summaries/catalog.search.json" : "index.json";
   const payload = SNAPSHOT ?? JSON.parse(decode.decode(await asset(base, path, 524288)));
   const rows = SNAPSHOT ? payload.workflows : validate(payload.workflows);
