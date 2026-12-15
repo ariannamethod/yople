@@ -125,7 +125,7 @@ def markdown_headings(raw):
     if "<!-- yople-record-v1 -->" in text:
         raise ValueError("Use portable-md@1 for a Yople record, not the headings adapter")
     lines = text.splitlines()
-    title = next((line[2:].strip() for line in lines if line.startswith("# ")), "Untitled source")
+    title = None
     steps, current = [], None
     fence = None
     ignored = []
@@ -134,11 +134,18 @@ def markdown_headings(raw):
         if fence is not None:
             if current is not None:
                 current["text"] += line + "\n"
+            elif line.strip():
+                ignored.append(f"line:{i}")
             if delimiter and delimiter[1][0] == fence[0] and len(delimiter[1]) >= fence[1] and not delimiter[2].strip():
                 fence = None
             continue
         if delimiter:
             fence = (delimiter[1][0], len(delimiter[1]))
+        if fence is None and line.startswith("# "):
+            if title is not None or steps or not line[2:].strip():
+                raise ValueError("Expected at most one nonempty title before the step headings")
+            title = line[2:].strip()
+            continue
         if fence is None and line.startswith("## "):
             current = {"id": f"step-{len(steps) + 1}", "label": line[3:].strip(), "text": "",
                        "source_pointer": f"line:{i}", "depends_on": []}
@@ -147,12 +154,15 @@ def markdown_headings(raw):
             current["text"] += line + "\n"
         elif line.strip() and not line.startswith("# "):
             ignored.append(f"line:{i}")
+    if fence is not None:
+        raise ValueError("Unterminated Markdown code fence; manual extraction is required")
     if not steps or len(steps) > 200:
         raise ValueError("Expected 1–200 level-two headings; ambiguous prose requires manual extraction")
     for step in steps:
         step["text"] = step["label"] + "\n\n" + step["text"].strip()
-    return workflow_draft(title, steps, losses=[
+    return workflow_draft(title or "Untitled source", steps, losses=[
         {"path": "$", "reason": "Heading order does not establish dependencies, branch conditions, roles or approval."},
+        *([] if title else [{"path": "$", "reason": "No explicit document title was supplied."}]),
         *[{"path": line, "reason": "Preamble is not mapped to a workflow field."} for line in ignored]])
 
 

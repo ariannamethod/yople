@@ -81,6 +81,21 @@ class ImportRecords(unittest.TestCase):
             self.assertEqual(failed.returncode, 2)
             self.assertEqual(len(list((root / "staging").iterdir())), 1)
 
+    def test_heading_title_comes_from_unquoted_structure_and_damaged_fences_hold(self):
+        raw = b'```text\n# Quoted title\n## Quoted step\n```\n# Actual title\n## Count\nRead only.\n'
+        report = importer.convert(raw, 'markdown-headings@1')
+        self.assertEqual(report['ir']['title'], 'Actual title')
+        self.assertEqual(len(report['ir']['steps']), 1)
+        self.assertEqual(report['ir']['steps'][0]['source_pointer'], 'line:6')
+        self.assertTrue({'line:1', 'line:2', 'line:3', 'line:4'} <= {x['path'] for x in report['losses']})
+        for invalid in (b'# Title\n## Step\n```text\nUnclosed',
+                        b'# One\n# Two\n## Step\nRead only.',
+                        b'## Step\n# Late title\nRead only.'):
+            with self.subTest(raw=invalid), self.assertRaises(ValueError):
+                importer.convert(invalid, 'markdown-headings@1')
+        untitled = importer.convert(b'## Step\nRead only.', 'markdown-headings@1')
+        self.assertTrue(any('title' in item['reason'] for item in untitled['losses']))
+
     @unittest.skipUnless(os.name == "posix", "POSIX access permissions")
     def test_staging_refuses_shared_existing_locations_without_chmod(self):
         report = importer.convert(b'# Count\n## Reconcile\nRead the supplied list.\n', 'markdown-headings@1')
