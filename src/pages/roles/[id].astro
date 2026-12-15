@@ -76,8 +76,8 @@ const description = mission.length <= 160 ? mission : mission.slice(0, 157).repl
       {workflows.length ? (
         <div class="catalog-grid single">
           {workflows.map(item => (
-            <a href={"/workflows/" + item.id}>
-              <span>{item.title}</span><small>{item.stages} stages</small>
+            <a href={"/workflows/" + item.id} hreflang={item.locale}>
+              <span lang={item.locale}>{item.title}</span><small>{item.stages} stages</small>
             </a>
           ))}
         </div>

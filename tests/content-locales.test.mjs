@@ -32,6 +32,12 @@ test("Each workflow keeps its language inside the English article and department
     const answers = JSON.parse(read(`answers/${id}.json`));
     assert(!html.includes(answers.gap) && !html.includes(answers.check));
     assert(read(`departments/${department}.html`).includes(`<span lang="${locale}">${title}</span>`));
+    for (const role of new Set(stages.map(stage => stage.role))) {
+      const roleHtml = read(`roles/${role}.html`);
+      assert.match(roleHtml, /<html lang="en"/);
+      assert(roleHtml.includes(`<a href="/workflows/${id}" hreflang="${locale}">`));
+      assert(roleHtml.includes(`<span lang="${locale}">${title}</span><small>${stages.length} stages</small>`));
+    }
   }
 });
 
