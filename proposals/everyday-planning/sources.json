@@ -1,0 +1,68 @@
+[
+  {
+    "workflows": [
+      "volunteer-shift-reset-coverage"
+    ],
+    "decision": "original-ideas",
+    "record_license": "Apache-2.0",
+    "origin": "Original fictional Yople exercise. The English topic is contextual only. No source text, template, data, code or translation is included.",
+    "raw_disposition": "hold",
+    "raw_publication": "disabled",
+    "reference": {
+      "repository": "OthmaneBlial/awesome-openclaw-examples",
+      "revision": "a68f2250a99303676e8e2e6dbd1bf7aa825d5270",
+      "file": "examples/runnable/216-volunteer-shift-coordinator/prompts/cron_prompt.txt",
+      "language": "en",
+      "url": "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/examples/runnable/216-volunteer-shift-coordinator/prompts/cron_prompt.txt",
+      "sha256": "41f64b2baf27c72d72817f7cc15e847fb227a1a84296b7bfabadac79ba57f998",
+      "author": "Othmane BLIAL",
+      "content_license": "MIT",
+      "license_url": "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/LICENSE"
+    },
+    "changes": "The reference concerns volunteer coordination. This exercise uses invented tokens and a bounded interval search to preserve locks, test reset gaps and expose uncovered duties. It excludes contact details, real schedules and assignments."
+  },
+  {
+    "workflows": [
+      "reusable-session-packing"
+    ],
+    "decision": "original-ideas",
+    "record_license": "Apache-2.0",
+    "origin": "Original fictional Yople exercise. The English topic is contextual only. No source text, template, data, code or translation is included.",
+    "raw_disposition": "hold",
+    "raw_publication": "disabled",
+    "reference": {
+      "repository": "OthmaneBlial/awesome-openclaw-examples",
+      "revision": "a68f2250a99303676e8e2e6dbd1bf7aa825d5270",
+      "file": "examples/runnable/208-packing-list-builder/prompts/cron_prompt.txt",
+      "language": "en",
+      "url": "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/examples/runnable/208-packing-list-builder/prompts/cron_prompt.txt",
+      "sha256": "3f96357dfd0cae2f8f591e521b3ab088dbfc48ff0df85b5ce9d6701769f81304",
+      "author": "Othmane BLIAL",
+      "content_license": "MIT",
+      "license_url": "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/LICENSE"
+    },
+    "changes": "The reference concerns packing. This original Chinese exercise counts single-use art supplies and immediately reusable tools under a tote limit. It excludes itineraries, personal preferences, stock actions and purchases."
+  },
+  {
+    "workflows": [
+      "reminder-anchor-review"
+    ],
+    "decision": "original-ideas",
+    "record_license": "Apache-2.0",
+    "origin": "Original fictional Yople exercise. The English topic is contextual only. No source text, template, data, code or translation is included.",
+    "raw_disposition": "hold",
+    "raw_publication": "disabled",
+    "reference": {
+      "repository": "OthmaneBlial/awesome-openclaw-examples",
+      "revision": "a68f2250a99303676e8e2e6dbd1bf7aa825d5270",
+      "file": "examples/runnable/205-home-maintenance-calendar/prompts/cron_prompt.txt",
+      "language": "en",
+      "url": "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/examples/runnable/205-home-maintenance-calendar/prompts/cron_prompt.txt",
+      "sha256": "830491688b117fc310ba759c6c8c5a30f1434773c6cc2ae26c4fa27ecc29716a",
+      "author": "Othmane BLIAL",
+      "content_license": "MIT",
+      "license_url": "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/LICENSE"
+    },
+    "changes": "The reference concerns household scheduling. This original Russian paperwork exercise compares two explicit recurrence rules for a fictional file index. It excludes addresses, household routines, maintenance or repair guidance, financial advice and calendar actions."
+  }
+]
