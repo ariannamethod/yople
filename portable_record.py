@@ -176,9 +176,17 @@ def markdown(record):
     for key in ("mission", "trigger", "deliverable"):
         if data.get(key):
             lines.extend(["## " + key.capitalize(), "", data[key], ""])
+    if data.get("inputs"):
+        lines.extend(["## Inputs", "", *["- " + item for item in data["inputs"]], ""])
+    if data.get("case"):
+        lines.extend(["## Fictional case", "", data["case"], ""])
     for step in data.get("stages", data.get("nodes", [])):
         lines.extend(["## " + step["id"], "", "Role: " + step["role"],
                       "After: " + (", ".join(step.get("depends_on", [])) or "intake"), ""])
+        if step.get("mode"):
+            lines.extend(["Mode: " + step["mode"], ""])
+        if step.get("inputs"):
+            lines.extend(["Inputs: " + " / ".join(step["inputs"]), ""])
         for key in ("instruction", "output", "acceptance", "stop_if"):
             if step.get(key):
                 lines.extend([key.replace("_", " ").capitalize() + ": " + step[key], ""])

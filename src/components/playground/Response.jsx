@@ -178,10 +178,12 @@ function Pretty({ response, onSelect, onNext, onFirst }) {
 }
 
 function download(response) {
-  const file = new Blob([response.text], { type: "text/plain;charset=utf-8" });
+  const mime = (response.contentType ?? "").toLowerCase().split(";")[0].trim();
+  const extension = mime === "application/yaml" ? "yaml" : mime === "text/markdown" ? "md" : response.json !== null ? "json" : "txt";
+  const file = new Blob([response.text], { type: (extension === "txt" ? "text/plain" : mime) + ";charset=utf-8" });
   const anchor = document.createElement("a");
   anchor.href = URL.createObjectURL(file);
-  anchor.download = response.json !== null ? "response.json" : "response.txt";
+  anchor.download = "response." + extension;
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
 }

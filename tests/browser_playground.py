@@ -278,7 +278,7 @@ class Playground(unittest.TestCase):
         self.open()
         selector = self.field("operations")
         paths = json.loads(self.worker(API + "/openapi.json")["body"])["paths"]
-        self.assertEqual(len(paths), 22)
+        self.assertEqual(len(paths), 23)
         selector.press("Enter")
         values = self.app.locator(".pg-catalog button small").all_text_contents()
         self.assertCountEqual([p["get"]["operationId"] for p in paths.values()], values)

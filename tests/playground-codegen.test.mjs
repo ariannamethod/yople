@@ -6,7 +6,7 @@ import {compile} from '../src/lib/playground/request.mjs';
 test('Orval URL helpers agree with the validated request model for every public operation',()=>{
  for(const op of operations){
   for(const id of ['harvest-network','SOP-OPS-02']){
-   const request=makeRequest(op,{pathParams:{id}});
+   const request=makeRequest(op,{pathParams:op.id==='exportRecord' ? {kind:'graph',id} : {id}});
    const compiled=compile(request,op);assert.deepEqual(compiled.errors,[]);
    assert.equal(new URL(yopleUrl(op,request),request.origin).href,compiled.url,op.id);
   }
