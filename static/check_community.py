@@ -42,11 +42,12 @@ def evaluate(workflow, row):
         ready = event["minute"] + row["turnaround_minutes"]
         return {"status": "review", "kit": row["kit"], "ready_at": ready} if minute(ready) else hold
     if workflow == "kit-loan-window":
-        if not fields(row, "fictional kit ready duration_minutes candidates staffed_pickup staffed_return reservations turnaround_minutes"):
+        if not fields(row, "fictional request preparer kit ready duration_minutes candidates staffed_pickup staffed_return reservations turnaround_minutes"):
             return hold
         ready = row["ready"]
         reservations = row["reservations"]
-        if (not identifier(row["kit"]) or not fields(ready, "kit minute") or ready["kit"] != row["kit"]
+        if (not all(identifier(row[k]) for k in ("request", "preparer", "kit"))
+                or not fields(ready, "kit minute") or ready["kit"] != row["kit"]
                 or not minute(ready["minute"]) or not minute(row["duration_minutes"]) or row["duration_minutes"] == 0
                 or not minute(row["turnaround_minutes"]) or not all(times(row[k]) for k in ("candidates", "staffed_pickup", "staffed_return"))
                 or not isinstance(reservations, list) or len(reservations) > 200):
@@ -63,7 +64,8 @@ def evaluate(workflow, row):
             conflict = any(r["kit"] == row["kit"] and pickup < r["end"] + row["turnaround_minutes"]
                            and due + row["turnaround_minutes"] > r["start"] for r in reservations)
             if not conflict:
-                return {"status": "review", "kit": row["kit"], "pickup": pickup, "due": due}
+                return {"status": "review", "request": row["request"], "preparer": row["preparer"],
+                        "kit": row["kit"], "pickup": pickup, "due": due}
         return hold
     if workflow == "kit-handoff-review":
         if not fields(row, "fictional request kit pickup due preparer reviewer event"):
@@ -75,7 +77,8 @@ def evaluate(workflow, row):
                 or event["request"] != row["request"] or event["kit"] != row["kit"]
                 or not minute(event["minute"]) or not minute(event["due"])
                 or event["minute"] != row["pickup"] or event["due"] != row["due"]
-                or event["kind"] != "collected" or event["complete"] is not True or event["witness"] != row["reviewer"]):
+                or event["kind"] != "collected" or event["complete"] is not True
+                or not identifier(event["witness"]) or event["witness"] == row["preparer"]):
             return hold
         return {"status": "review", "request": row["request"], "kit": row["kit"]}
     if workflow == "onboarding-alias-state-review":
@@ -91,6 +94,24 @@ def evaluate(workflow, row):
     return hold
 
 
+def check_lending_chain(row):
+    """Check fictional receipt bindings; this does not execute the company graph."""
+    hold = {"status": "hold"}
+    if not fields(row, "fictional readiness window handoff") or row["fictional"] is not True:
+        return hold
+    ready = evaluate("kit-return-readiness", row["readiness"])
+    window = row["window"]
+    handoff = row["handoff"]
+    if (ready.get("status") != "review" or not isinstance(window, dict)
+            or window.get("ready") != {"kit": ready["kit"], "minute": ready["ready_at"]}):
+        return hold
+    proposed = evaluate("kit-loan-window", window)
+    if (proposed.get("status") != "review" or not isinstance(handoff, dict)
+            or any(handoff.get(key) != proposed[key] for key in ("request", "preparer", "kit", "pickup", "due"))):
+        return hold
+    return evaluate("kit-handoff-review", handoff)
+
+
 def main():
     root = Path(__file__).resolve().parent
     if not (root / "community").is_dir():
@@ -103,7 +124,10 @@ def main():
     actual = {key: {name: evaluate(key, value) for name, value in variants.items()} for key, variants in inputs.items()}
     if actual != expected:
         raise ValueError("Community control mismatch")
-    print("Verified four fictional workflows and their controls; no external actions.")
+    composition = json.loads((root / "community/composition.json").read_bytes())
+    if any(check_lending_chain(case["input"]) != case["expected"] for case in composition["cases"]):
+        raise ValueError("Fictional lending receipt binding mismatch")
+    print(f"Verified {len(inputs)} fictional workflows and lending receipt bindings; no external actions.")
 
 
 if __name__ == "__main__":

@@ -98,7 +98,7 @@ def add_practice(out, collection):
         for name in ("sources.json", "stdio.json"):
             shutil.copyfile(source / name, dest / name)
     if collection == "community":
-        for name in ("sources.json", "stdio.json"):
+        for name in ("sources.json", "stdio.json", "composition.json"):
             shutil.copyfile(source / name, dest / name)
     for wid, cases in inputs.items():
         library.save(dest / f"{wid}.json", {"workflow": wid, "examples": cases})

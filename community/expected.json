@@ -14,13 +14,17 @@
       "status": "review",
       "kit": "K1",
       "pickup": 630,
-      "due": 660
+      "due": 660,
+      "request": "Q1",
+      "preparer": "A"
     },
     "control": {
       "status": "review",
       "kit": "K1",
       "pickup": 600,
-      "due": 630
+      "due": 630,
+      "request": "Q1",
+      "preparer": "A"
     }
   },
   "kit-handoff-review": {

@@ -29,6 +29,11 @@ separately supplied list of staffed events and a physical readiness table.
 Capacity does not imply that a particular pickup or return is staffed. Its final
 review waits for the proposed window and a witnessed collection record. The
 author cannot accept their own handoff.
+The reviewer and collection witness must both differ from the preparer. They
+may be the same person or two people. Request and preparer IDs remain attached
+to the proposed window. The case pairs are independent examples;
+`composition.json` separately checks the readiness, window and handoff bindings
+with a third witness and mismatched-receipt controls. It does not run the graph.
 
 See `sources.json` for exact source revisions, content licenses, scope and changes.
 Contextual references retain their own licenses. The lending exercises are

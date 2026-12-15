@@ -69,7 +69,9 @@
           "end": 705
         }
       ],
-      "turnaround_minutes": 15
+      "turnaround_minutes": 15,
+      "request": "Q1",
+      "preparer": "A"
     },
     "control": {
       "fictional": true,
@@ -101,7 +103,9 @@
           "end": 705
         }
       ],
-      "turnaround_minutes": 15
+      "turnaround_minutes": 15,
+      "request": "Q1",
+      "preparer": "A"
     }
   },
   "kit-handoff-review": {

@@ -19,7 +19,10 @@ is introduced. Existing enterprise records remain usable with all export formats
 The company's two first drafts can be prepared independently. Matching consumes
 the desk-capacity note and unit readiness table, plus the separately supplied
 staffed events, request and reservations. The final review is held until the
-proposed window and witnessed collection evidence agree. Aggregate capacity
+proposed window and witnessed collection evidence agree. The proposed receipt
+retains its request, kit and preparer IDs, pickup and due time. Both the reviewer
+and the collection witness must differ from the preparer; the reviewer may also
+be the witness, or may check a third person's witness record. Aggregate capacity
 cannot substitute for actual staffed times.
 
 ## Provenance and rights
@@ -48,6 +51,12 @@ local replay with `python3 static/check_community.py`. All names and events are
 fictional. Times belong to one supplied day; no calendar, timezone, renewal,
 payments or real inventory integration is claimed. A calculation cannot verify
 that physical collection or account creation happened.
+
+The individual case pairs are independent exercises. The separately specified
+[`composition.json`](../community/composition.json) compares an actual fictional
+readiness result with the proposed window and handoff receipt. It rejects a
+different request or preparer even when the last receipt would pass by itself.
+This is a receipt comparison, not an execution of the company graph.
 
 Original-language terms and explicit English task terms are included in search.
 Selecting a site language does not translate the record. JSON, YAML and Markdown

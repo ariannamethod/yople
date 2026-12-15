@@ -47,7 +47,7 @@
       "references": [
         "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/circulation/pages/booking.adoc"
       ],
-      "body": "# SOP-LENDING-01 Shared kit readiness and handoff\n\n## Purpose\nTurn supplied readiness and desk-coverage evidence into a proposed lending window and a separately reviewed handoff. This procedure is a reference, not a reservation service.\n\n## Inputs\nFictional kit and request identifiers, expected and returned piece identifiers, actual return timestamp, turnaround duration, fixed reservations, explicitly staffed pickup and return times, and a simulated desk log.\n\n## Procedure\n1. The circulation coordinator matches the actual return to the kit and reservation, reconciles every piece and records ready-at only when the evidence is complete.\n2. HR prepares the supplied desk-coverage assumptions. A staffed pickup does not imply a staffed return.\n3. The coordinator compares the requested duration and supplied candidate times with readiness, both desk events, fixed reservations and the full turnaround. Existing reservations remain fixed.\n4. A different reviewer compares the proposed request, complete kit, due time and witnessed collection. A staged kit remains pending. Stop on a mismatched identifier or unknown timestamp.\n5. Record the local draft, discrepancies and next owner. Actual commitments, messages, payments or personal data remain behind their approval gates.\n\n## Acceptance\nOne unambiguous proposed window and an independently reviewed receipt, each tied to the same kit and request. A prepared plan is not evidence that collection occurred. Unknown outcomes remain held until reconciled against the original event.\n\n## Composition\nReadiness and staffing can be prepared independently. Window matching consumes both outputs. The final handoff review depends on the matching result and an actual collection record; it cannot accept its own draft.\n"
+      "body": "# SOP-LENDING-01 Shared kit readiness and handoff\n\n## Purpose\nTurn supplied readiness and desk-coverage evidence into a proposed lending window and a separately reviewed handoff. This procedure is a reference, not a reservation service.\n\n## Inputs\nFictional kit and request identifiers, expected and returned piece identifiers, actual return timestamp, turnaround duration, fixed reservations, explicitly staffed pickup and return times, and a simulated desk log.\n\n## Procedure\n1. The circulation coordinator matches the actual return to the kit and reservation, reconciles every piece and records ready-at only when the evidence is complete.\n2. HR prepares the supplied desk-coverage assumptions. A staffed pickup does not imply a staffed return.\n3. The coordinator compares the requested duration and supplied candidate times with readiness, both desk events, fixed reservations and the full turnaround. Existing reservations remain fixed.\n4. A reviewer other than the preparer compares the proposed request, preparer, complete kit, due time and witnessed collection. The witness must also differ from the preparer; the reviewer may be that witness or may check another witness's record. A staged kit remains pending. Stop on a mismatched identifier or unknown timestamp.\n5. Record the local draft, discrepancies and next owner. Actual commitments, messages, payments or personal data remain behind their approval gates.\n\n## Acceptance\nOne unambiguous proposed window and an independently reviewed receipt, each tied to the same kit and request. A prepared plan is not evidence that collection occurred. Unknown outcomes remain held until reconciled against the original event.\n\n## Composition\nReadiness and staffing can be prepared independently. Window matching consumes both outputs. The final handoff review depends on the matching result and an actual collection record; it cannot accept its own draft.\n"
     }
   ],
   "companies": [
@@ -120,7 +120,7 @@
             "Existing reservations"
           ],
           "output": "Proposed loan window",
-          "acceptance": "The aggregate note and separately supplied staffed events support the earliest candidate together with readiness and fixed buffers.",
+          "acceptance": "The aggregate note and separately supplied staffed events support the earliest candidate together with readiness and fixed buffers. The proposed receipt retains request, preparer, kit, pickup and due time.",
           "stop_if": "No fully supported candidate remains.",
           "mode": "local-draft"
         },
@@ -138,7 +138,7 @@
             "Simulated desk log"
           ],
           "output": "Reviewed kit handoff sheet",
-          "acceptance": "A different reviewer checks the complete correct kit, request, pickup and due time against witnessed collection.",
+          "acceptance": "The receipt matches the same request, preparer, kit, pickup and due time. The complete kit was collected in the supplied witnessed record. Both reviewer and witness differ from preparer; they may be the same person or two people.",
           "stop_if": "The evidence records staging only or the reviewer is also the preparer.",
           "mode": "human-review"
         }

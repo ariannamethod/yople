@@ -49,7 +49,9 @@
       "готовность набора",
       "комплектность",
       "kit return readiness",
-      "missing pieces"
+      "missing pieces",
+      "возвращенного",
+      "returned kit readiness"
     ],
     "references": [
       "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/circulation/pages/booking.adoc"
@@ -62,8 +64,8 @@
     "department": "nonprofit",
     "sop": "SOP-LENDING-01",
     "brief": {
-      "inputs": "A fictional kit request, matching unit readiness, candidate pickup times, explicit staffed pickup and return events, fixed reservations and turnaround minutes.",
-      "deliverable": "The earliest feasible supplied 30-minute window, or a hold with the missing constraint.",
+      "inputs": "A fictional request and preparer ID, kit request, matching unit readiness, candidate pickup times, explicit staffed pickup and return events, fixed reservations and turnaround minutes.",
+      "deliverable": "The earliest feasible supplied window for the requested duration, retaining request, preparer and kit IDs, or a hold with the missing constraint.",
       "blocked_if": "any required evidence is missing, readiness belongs to another unit, or no candidate respects both staffing events and reservation buffers."
     },
     "stages": [
@@ -71,7 +73,7 @@
         "id": "match",
         "role": "circulation-coordinator",
         "depends_on": [],
-        "instruction": "Keep fixed reservations unchanged. Check each supplied candidate in time order: the same kit must be ready by pickup, pickup and return must both be explicitly staffed, and the loan plus turnaround must not intersect an existing reservation or its turnaround. Select the first fully supported candidate; no feasible candidate means hold.",
+        "instruction": "Keep fixed reservations unchanged. Check each supplied candidate in time order: the same kit must be ready by pickup, pickup and return must both be explicitly staffed, and the loan plus turnaround must not intersect an existing reservation or its turnaround. Select the first fully supported candidate; no feasible candidate means hold. Keep the request, kit and preparer IDs with the proposed pickup and due time so the next reviewer can match the same receipt.",
         "timeout_seconds": 600,
         "approval_gates": [
           "external-send",
@@ -97,7 +99,7 @@
     "completion_nodes": [
       "review"
     ],
-    "case": "K1 is ready at 10:01. Candidate pickups are 10:00, 10:30 and 11:00; duration is 30 minutes. Pickup is staffed at each candidate and return at 10:30, 11:00 and 11:30. A fixed K1 reservation begins at 11:15. Turnaround is 15 minutes. Compare readiness at 10:00 and a missing staffed 11:00 return.",
+    "case": "Fictional request Q1, prepared by A, concerns K1, ready at 10:01. Candidate pickups are 10:00, 10:30 and 11:00; duration is 30 minutes. Pickup is staffed at each candidate and return at 10:30, 11:00 and 11:30. A fixed K1 reservation begins at 11:15. Turnaround is 15 minutes. Compare readiness at 10:00 and a missing staffed 11:00 return.",
     "nearest_id": "estimate-library-hold-queue-cycles",
     "delta": "Tests one unit against actual readiness, explicit pickup and return staffing, and fixed reservation buffers rather than an aggregate queue estimate.",
     "search_topics": [
@@ -105,7 +107,8 @@
       "library lending",
       "staffed return",
       "окно выдачи",
-      "借用时间"
+      "借用时间",
+      "окно выдачи набора"
     ],
     "references": [
       "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/circulation/pages/booking.adoc"
@@ -118,9 +121,9 @@
     "department": "nonprofit",
     "sop": "SOP-LENDING-01",
     "brief": {
-      "inputs": "虚构的申请编号、套件编号、批准前的借用草案、到期时间，以及带有独立见证人的柜台记录。",
+      "inputs": "虚构的申请编号、套件编号、借用草案、到期时间、草案作者和审核人编号，以及带有领取见证人的柜台记录。",
       "deliverable": "可复核的交接单；证据缺失时保留待核对状态。",
-      "blocked_if": "只有备货记录、套件或申请不一致、组件不完整、时间未知，或审核人与草案作者相同。"
+      "blocked_if": "只有备货记录、套件或申请不一致、组件不完整、时间未知，或审核人或领取见证人是草案作者。"
     },
     "stages": [
       {
@@ -141,7 +144,7 @@
         "depends_on": [
           "compare"
         ],
-        "instruction": "由不同于草案作者的审核人核对见证记录。证据齐全才标记这张虚构交接单可供复核；否则停止。不要更新库存、发消息或推断个人资料。",
+        "instruction": "审核人和领取见证人均不得是草案作者。审核人可以兼任见证人，也可以由另一人见证。核对见证记录；证据齐全才将这张虚构交接单提交复核，否则保留待核对状态（hold）。不要更新库存、发消息或推断个人资料。",
         "timeout_seconds": 600,
         "approval_gates": [
           "external-send",
@@ -153,7 +156,7 @@
     "completion_nodes": [
       "review"
     ],
-    "case": "申请 Q1 的 K1 计划在 10:30 领取，11:00 归还。记录只有“已备货”，但组件齐全。比较同一申请与套件在 10:30 的“已领取”记录，由不同于草案作者的 B 见证；再比较错误的 K2。",
+    "case": "申请 Q1 的 K1 计划在 10:30 领取，11:00 归还。A 起草，B 审核。记录只有“已备货”，但组件齐全。比较同一申请和套件在 10:30 的“已领取”记录，由 B 或 C 见证。若由 A 见证或审核，或套件是 K2，应当暂停核对（hold）。",
     "nearest_id": "shipment-document-check",
     "delta": "Checks actual witnessed collection and reviewer independence; matching documents alone do not establish physical handoff.",
     "search_topics": [
@@ -161,7 +164,9 @@
       "实际领取",
       "借阅核对",
       "kit handoff review",
-      "выдача набора"
+      "выдача набора",
+      "实际交接",
+      "witnessed collection"
     ],
     "references": [
       "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/circulation/pages/booking.adoc"
