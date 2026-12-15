@@ -58,15 +58,20 @@ export function portableEnvelope(row,data,context) {
   portableValue(result);
   return result;
 }
+function portableYamlScalar(value) {
+  // Keep JSON string values that YAML readers otherwise reject or fold.
+  return portableCanonical(value).replace(/[\u007f-\u009f\ufffe\uffff]/g,
+    char=>"\\u"+char.charCodeAt(0).toString(16).padStart(4,"0"));
+}
 function portableYaml(value,depth=0) {
   const indent="  ".repeat(depth);
   const nested=item=>item && typeof item==="object" && Object.keys(item).length;
   if(Array.isArray(value) && value.length)
-    return value.map(item=>indent+"-"+(nested(item) ? "\n"+portableYaml(item,depth+1) : " "+portableCanonical(item))).join("\n");
+    return value.map(item=>indent+"-"+(nested(item) ? "\n"+portableYaml(item,depth+1) : " "+portableYamlScalar(item))).join("\n");
   if(value && typeof value==="object" && !Array.isArray(value) && Object.keys(value).length)
-    return Object.keys(value).sort(portableOrder).map(key=>indent+JSON.stringify(key)+":"+
-      (nested(value[key]) ? "\n"+portableYaml(value[key],depth+1) : " "+portableCanonical(value[key]))).join("\n");
-  return indent+portableCanonical(value);
+    return Object.keys(value).sort(portableOrder).map(key=>indent+portableYamlScalar(key)+":"+
+      (nested(value[key]) ? "\n"+portableYaml(value[key],depth+1) : " "+portableYamlScalar(value[key]))).join("\n");
+  return indent+portableYamlScalar(value);
 }
 function portableMarkdown(record) {
   const {data}=record;

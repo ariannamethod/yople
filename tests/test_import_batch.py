@@ -37,7 +37,8 @@ class BatchImport(unittest.TestCase):
         base={'version':1,'items':[{'path':'file.md','sha256':'a'*64,'adapter':'markdown-headings@1',
              'canonical_url':'https://example.invalid/file.md','revision':'v1','license':'Apache-2.0',
              'rights_decision':'adapt','rights_evidence':'https://example.invalid/LICENSE'}]}
-        for key, value in [('adapter','unreviewed@1'),('sha256','unknown'),('revision',''),('license','  '),('rights_decision','public')]:
+        for key, value in [('adapter','unreviewed@1'),('sha256','unknown'),('revision',''),('license','  '),('rights_decision','public'),
+                           ('canonical_url','https://'),('rights_evidence','https://')]:
             changed=copy.deepcopy(base);changed['items'][0][key]=value
             with self.assertRaises(ValueError): validate_manifest(changed)
         with self.assertRaises(ValueError): validate_manifest({'version':1,'items':base['items']*2})

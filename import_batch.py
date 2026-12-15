@@ -10,7 +10,7 @@ import re
 import sys
 
 from import_record import ADAPTERS, convert, stage
-from portable_record import MAX_BYTES, canonical, parse_json
+from portable_record import MAX_BYTES, canonical, https_link, parse_json
 
 MAX_ITEMS = 2000
 MAX_TOTAL_BYTES = 64 * 1024 * 1024
@@ -56,7 +56,7 @@ def validate_manifest(doc):
         if row["adapter"] not in ADAPTERS or row["rights_decision"] not in DECISIONS:
             raise ValueError("Unknown adapter or rights decision")
         for key in ("canonical_url", "rights_evidence"):
-            if not row[key].startswith("https://") or any(c.isspace() for c in row[key]):
+            if not https_link(row[key]):
                 raise ValueError("Expected HTTPS source and rights evidence links; they will not be fetched")
         identity = (row["canonical_url"], row["revision"], row["path"])
         if identity in seen:

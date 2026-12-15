@@ -21,6 +21,12 @@ HEX = re.compile(r"[a-f0-9]{64}\Z")
 IDENTIFIER = re.compile(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\Z")
 
 
+def https_link(value):
+    """Check the nonempty HTTPS link syntax; never dereference the value."""
+    return (isinstance(value, str) and value.startswith("https://") and len(value) > 8
+            and not any(c.isspace() for c in value))
+
+
 def checked_json(value):
     """Reject values that cannot be represented identically by our JSON clients."""
     pending = [(value, 0)]
@@ -125,7 +131,7 @@ def validate(record):
         if not isinstance(provenance[field], list):
             raise ValueError("Expected provenance links")
         links.extend(provenance[field])
-    if not all(isinstance(link, str) and link.startswith("https://") and not any(c.isspace() for c in link) for link in links):
+    if not all(https_link(link) for link in links):
         raise ValueError("Expected HTTPS provenance links")
     return record
 
@@ -144,6 +150,12 @@ def envelope(row, data, context):
         "data": data})
 
 
+def yaml_scalar(value):
+    # JSON permits literal C1 controls and noncharacters that YAML readers may
+    # reject or fold (notably NEL). Escapes preserve their exact string values.
+    return re.sub(r"[\u007f-\u009f\ufffe\uffff]", lambda m: "\\u%04x" % ord(m.group()), canonical(value))
+
+
 def yaml_text(value, depth=0):
     """A deterministic YAML 1.2 subset; all strings are JSON double quoted."""
     indent = "  " * depth
@@ -151,14 +163,14 @@ def yaml_text(value, depth=0):
         lines = []
         for key in sorted(value):
             item = value[key]
-            prefix = indent + json.dumps(key, ensure_ascii=False) + ":"
+            prefix = indent + yaml_scalar(key) + ":"
             nested = isinstance(item, (dict, list)) and bool(item)
-            lines.append(prefix + ("\n" + yaml_text(item, depth + 1) if nested else " " + canonical(item)))
+            lines.append(prefix + ("\n" + yaml_text(item, depth + 1) if nested else " " + yaml_scalar(item)))
         return "\n".join(lines)
     if isinstance(value, list) and value:
         return "\n".join(indent + "-" + ("\n" + yaml_text(item, depth + 1)
-            if isinstance(item, (dict, list)) and item else " " + canonical(item)) for item in value)
-    return indent + canonical(value)
+            if isinstance(item, (dict, list)) and item else " " + yaml_scalar(item)) for item in value)
+    return indent + yaml_scalar(value)
 
 
 def markdown(record):

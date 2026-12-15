@@ -79,6 +79,26 @@ class PortableTests(unittest.TestCase):
         self.assertEqual(parse_markdown(serialize(record, "md")), record)
         self.assertEqual(yaml.safe_load(serialize(record, "yaml")), record)
 
+    def test_yaml_preserves_c1_controls_noncharacters_and_keys(self):
+        row = self.library["records"][0]
+        record = envelope(row, parse_json((DIST / row["path"]).read_bytes()), self.context)
+        record["data"]["A\u0085B"] = ["A" + chr(c) + "B" for c in (*range(0x7f, 0xa0), 0xfffe, 0xffff)]
+        text = serialize(record, "yaml")
+        self.assertEqual(yaml.safe_load(text), record)
+        from import_record import convert
+        self.assertEqual(convert(text.encode(), "portable-yaml@1")["record"], record)
+
+    def test_provenance_requires_more_than_an_https_scheme(self):
+        row = self.library["records"][0]
+        record = envelope(row, parse_json((DIST / row["path"]).read_bytes()), self.context)
+        from import_record import convert
+        for field in ("source", "notices", "references"):
+            for link in ("https://", "https://example.invalid/has space", "https://example.invalid/\n"):
+                changed = copy.deepcopy(record)
+                changed["provenance"][field] = link if field == "source" else [link]
+                with self.subTest(field=field, link=link), self.assertRaisesRegex(ValueError, "HTTPS"):
+                    convert(json.dumps(changed).encode(), "portable-json@1")
+
 
 if __name__ == "__main__":
     unittest.main()
