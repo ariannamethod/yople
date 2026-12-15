@@ -35,6 +35,6 @@
       "content_license": "MIT-0",
       "license_url": "https://github.com/aws-samples/sample-sop-mcp/blob/e012469e52180068f0ff3ad0d2ef3cd8bf499e8a/LICENSE"
     },
-    "changes": "Four operational steps reduced to a two-stage local state reconciliation and independent review. Removed real employee information, account creation, emails and hardware selection. Added exact request/alias receipt matching and a same-author hold."
+    "changes": "Four operational steps reduced to a two-stage local state reconciliation and independent review. Omits requests for personal details, alias registration, email and hardware selection. Added synthetic identifiers, exact request/alias receipt matching and a same-author hold."
   }
 ]

@@ -32,8 +32,8 @@ Its prose, templates, screenshots and translations are not redistributed.
 The alias exercise adapts the state distinctions in Amazon's
 [employee onboarding SOP](https://github.com/aws-samples/sample-sop-mcp/blob/e012469e52180068f0ff3ad0d2ef3cd8bf499e8a/src/sop_mcp/resources/employee_onboarding_setup/employee_onboarding_setup.sop.md),
 covered by the repository's [MIT-0 license](https://github.com/aws-samples/sample-sop-mcp/blob/e012469e52180068f0ff3ad0d2ef3cd8bf499e8a/LICENSE).
-The adaptation replaces employee details with synthetic IDs, removes operational
-account and messaging actions, and adds request-bound receipts and independent
+The adaptation uses synthetic IDs, omits requests for personal details, alias
+registration, email and hardware selection, and adds request-bound receipts and independent
 review. The original authors do not endorse this adaptation.
 
 [`community/sources.json`](../community/sources.json) records the revisions,
