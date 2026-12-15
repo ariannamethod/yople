@@ -1,9 +1,9 @@
 {
   "pilot-1.json": [
     [
-      "jira-ticket-blocker-cycle",
-      "paused-ticket-clock",
-      "reconcile-ticket-scan-reentry"
+      "fx-variance-bridge",
+      "spec-to-release",
+      "jira-ticket-blocker-cycle"
     ],
     [
       "retrieval-grounding-audit",
@@ -92,8 +92,8 @@
     ],
     [
       "stellar-catalogue-associations",
-      "stellar-flux-mask-review",
-      "tensor-network-convergence"
+      "tensor-network-convergence",
+      "stellar-flux-mask-review"
     ],
     [
       "einvoice-rule-regression",
@@ -125,7 +125,7 @@
     [
       "bci-communication-access",
       "volunteer-service-capacity",
-      "paused-ticket-clock"
+      "volunteer-shift-reset-coverage"
     ],
     [
       "accessible-service-notice",
@@ -195,7 +195,7 @@
     [
       "archive-source-collation",
       "accessible-service-notice",
-      "caption-track-review"
+      "print-signature-padding"
     ],
     [
       "vendor-security-rfp",
@@ -235,7 +235,7 @@
     [
       "period-cutoff-review",
       "test-consolidation-tote-identity-coverage",
-      "estimate-decoded-image-memory"
+      "form-error-routing"
     ],
     [
       "caption-track-review",
