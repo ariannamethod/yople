@@ -128,11 +128,12 @@ checks before admission. Importing a document is not acceptance of its instructi
 | --- | --- | --- |
 | `agent-sop-markdown@1` | Contiguous numbered level-three steps inside one `## Steps` section, with source lines and literal version | Numbering does not prove dependencies. Constraints remain text; time estimates do not become timeouts. Parameters, owner and lifecycle are not authority. |
 | `n8n-json@1` | Node type/version, source pointers and ordered connection ports | Code, expressions, credentials, URL values, prompts and runtime metadata are omitted. Only an unambiguous linear graph gets an incomplete draft. Branches, joins, cycles, specialized/disabled nodes and alternative terminals remain review data. |
+| `numbered-prompt@1` | One uninterrupted flat list numbered from 1, with physical source lines | Items remain unclassified. Prompt instructions may describe a document outline rather than a process. Roles, dependencies, completion and approval require editorial review. Preamble and trailing context are reported as losses. |
 
 The n8n reader retains decimal node versions such as `4.2` as exact strings.
 This does not change Record v1's safe-integer contract. It accepts at most 200
 nodes and 2,000 edges within the same byte, nesting and node-count limits.
-Neither adapter grants a role, approval or executable workflow.
+No adapter grants a role, approval or executable workflow.
 
 ## Review an explicit source batch
 
@@ -159,6 +160,35 @@ or invocation was invalid. Identical replays reuse their staged reports.
 
 Binary DOCX/PDF files, scanned pages and unstructured prose require extraction
 and human review. No exact conversion or OCR capability is claimed.
+
+## Open downloads in a client
+
+The ZIP includes [Python and Node examples](https://github.com/sipyourdrink-ltd/yople/blob/main/docs/portable-clients.md)
+that compare a download against a trusted local copy of the same snapshot.
+Python reads JSON, the exported YAML subset and the original Markdown block.
+Node reads canonical JSON directly, with the generated Record type available
+as a JSDoc annotation. These readers do not run workflow instructions.
+
+## Optional Schema.org HowTo view
+
+The separate [HowTo index](https://yople.org/exports/howto-v1/index.json) lists
+eligible linear workflow briefs, their JSON-LD documents and companion loss
+reports. Both files are also in the ZIP. Each uses the same catalog snapshot.
+The projection requires complete instructions, one predecessor per step and
+the existing role approval warnings. Branches and instructionless graphs are
+declined with a reason. Catalog integrity failures stop the build.
+
+```sh
+python3 howto_projection.py kit-return-readiness > kit-return-readiness.jsonld
+python3 howto_projection.py kit-return-readiness --report > howto-losses.json
+```
+
+HowTo is a one-way reading view, separate from the lossless Record formats.
+Roles and approval gates become text warnings. Branch logic, timeouts and
+completion predicates are not executable or enforceable. The report preserves
+provenance and field losses. An inline vocabulary avoids a remote context fetch.
+RDFLib is a tested reader; search rich-result eligibility is not promised.
+BPMN, Arazzo, CWL and Serverless Workflow adapters remain unimplemented.
 
 ## Limits
 

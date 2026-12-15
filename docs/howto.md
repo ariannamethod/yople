@@ -2,6 +2,12 @@
 
 Use this one-way view to display a short, ordered brief in a reader or inspect it with an RDF client. Keep the full portable Record v1 for provenance, review and reuse. The HowTo has no execution or approval authority. It cannot be imported as a portable Record.
 
+Built snapshots include separate pairs under `exports/howto-v1/`. Its index records
+eligible IDs, both file digests, the shared snapshot and declined IDs with reasons.
+The builder skips only unsupported workflows; an integrity error fails the build.
+The converter's report says `publication: disabled` because conversion never
+publishes a source. The normal catalog release process publishes these checked views.
+
 ## Try a local catalog
 
 From a repository checkout, build the offline catalog once. Run both commands against the same build. The converter uses only the Python standard library and writes to stdout.

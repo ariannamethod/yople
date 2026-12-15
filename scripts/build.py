@@ -14,6 +14,7 @@ import organizations
 import agent_plugin
 import portable
 import community
+import howto
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://yople.org/"
@@ -21,7 +22,11 @@ PUBLIC = (
     "catalog_mcp.py", "catalog_search.py", "smoke_mcp.py", "verify.py", "requirements-test.txt",
     "pilot-1.json", "pilot-2.json", "LICENSE", "NOTICE", "NOTICE-org-kit",
     "openapi.json", "ATTRIBUTION.md", "README.md",
-    "portable_record.py", "export_record.py", "import_record.py", "import_batch.py", "source_adapters.py", "requirements-import.txt",
+    "portable_record.py", "export_record.py", "import_record.py", "import_batch.py", "source_adapters.py", "prompt_adapter.py", "requirements-import.txt", "howto_projection.py",
+)
+PUBLIC_PATHS = (
+    "examples/portable/read.py", "examples/portable/read.mjs", "shared/portable.mjs",
+    "src/lib/playground/generated/yople.ts", "docs/portable-clients.md", "docs/howto.md",
 )
 
 
@@ -123,8 +128,13 @@ def build(out):
     organizations.build(out)
     library.publish_library(out)
     portable.build(out)
+    howto.build(out)
     for name in PUBLIC:
         shutil.copyfile(ROOT / name, out / name)
+    for name in PUBLIC_PATHS:
+        target = out / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, target)
     (out / ".nojekyll").touch()
     subprocess.run([sys.executable, "-B", str(out / "verify.py")], check=True)
     reader(out)
