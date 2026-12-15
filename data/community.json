@@ -51,7 +51,8 @@
       "kit return readiness",
       "missing pieces",
       "возвращенного",
-      "returned kit readiness"
+      "returned kit readiness",
+      "check returned kit readiness"
     ],
     "references": [
       "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/circulation/pages/booking.adoc"
@@ -166,7 +167,9 @@
       "kit handoff review",
       "выдача набора",
       "实际交接",
-      "witnessed collection"
+      "witnessed collection",
+      "shared kit handoff",
+      "kit collected"
     ],
     "references": [
       "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/circulation/pages/booking.adoc"
@@ -670,7 +673,7 @@
       "重复使用",
       "场次重叠",
       "reusable session packing",
-      "packing list",
+      "art class packing list",
       "overlapping art sessions",
       "consumables and reusable tools",
       "tote capacity"
@@ -736,7 +739,7 @@
       "reminder anchor",
       "fixed cadence",
       "completion date",
-      "reminder lead time"
+      "calculate reminder date"
     ],
     "references": [
       "https://github.com/OthmaneBlial/awesome-openclaw-examples/blob/a68f2250a99303676e8e2e6dbd1bf7aa825d5270/examples/runnable/205-home-maintenance-calendar/prompts/cron_prompt.txt"
