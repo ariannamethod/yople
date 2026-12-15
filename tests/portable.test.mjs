@@ -25,7 +25,8 @@ test("Canonical values use stable codepoint order and reject nonportable numbers
 test("YAML string controls round-trip in Node and the packaged Python importer",()=>{
   const row=library.records[0];
   const record=portableEnvelope(row,JSON.parse(read(row.path)),context);
-  record.data["A\u0085B"]=[...Array.from({length:33},(_,i)=>i+0x7f),0xfffe,0xffff].map(c=>"A"+String.fromCodePoint(c)+"B");
+  const values=[...Array.from({length:33},(_,i)=>i+0x7f),0x2028,0x2029,0xfffe,0xffff].map(c=>"A "+String.fromCodePoint(c)+"   B");
+  record.data.example=Object.fromEntries(values.map(key=>[key,values]));
   const text=renderPortable(record,"yaml");
   assert.deepEqual(parse(text),record);
   const parsed=JSON.parse(execFileSync("python3",["-B","-c",

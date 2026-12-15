@@ -86,6 +86,7 @@ class SourceAdapters(unittest.TestCase):
         self.assertFalse(report["validation"]["valid"])
         self.assertEqual(len(report["losses"]), 4)
         for raw in (b'# T\n## Steps\n### 2. Gap\n', b'# T\n## Steps\n### 1. A\n### 1. B\n',
+                    b'# T\n## Steps\n### 1.   \n', b'# T\n## Steps\n### 1. \t \n',
                     b'# T\n## Steps\n### 1. A\n## Steps\n### 1. B\n', b'# T\n## Steps\n### 1. A\n```\n'):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 convert(raw, "agent-sop-markdown@1")

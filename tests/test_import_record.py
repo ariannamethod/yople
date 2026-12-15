@@ -15,6 +15,15 @@ from portable_record import load_record, serialize
 
 
 class ImportRecords(unittest.TestCase):
+    def test_yaml_literal_unicode_line_breaks_require_explicit_escapes(self):
+        for code in (0x85, 0x2028, 0x2029):
+            literal = "A " + chr(code) + "   B"
+            for text in ('"key": "' + literal + '"\n', '"' + literal + '": "value"\n'):
+                with self.subTest(code=code, text=text), self.assertRaisesRegex(ValueError, "literal Unicode line"):
+                    importer.parse_yaml(text.encode())
+            escaped = '"key": "A \\u%04x   B"\n' % code
+            self.assertEqual(importer.parse_yaml(escaped.encode()), {"key": literal})
+
     def test_lossless_portable_formats_for_every_entity_kind(self):
         rows = json.loads((ROOT / "dist/library.json").read_bytes())["records"]
         for kind in ("workflow", "role", "sop", "company", "enterprise", "graph"):

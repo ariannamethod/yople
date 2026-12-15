@@ -30,6 +30,7 @@ Read `local_draft_waves` alongside `requires_review_or_waits`. The plan describe
 | `/v1/{collection}/{id}` | One record with metadata, or Markdown on request |
 | `/v1/{collection}/{id}/bundle` | Record with related material in one response |
 | `/v1/graphs/{id}/plan` | Draft schedule, inputs, nodes and reviews |
+| `/v1/export/{kind}/{id}?format=json` | [Portable record](formats.md) as JSON, YAML or Markdown |
 
 Use a [singular kind and plural collection](records.md). To read a single card as text, request Markdown explicitly.
 

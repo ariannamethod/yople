@@ -170,6 +170,8 @@ def agent_sop_markdown(raw, bounded, make_draft):
         raise ValueError("Expected contiguous numbered level-three steps starting at 1")
     steps = []
     for i, (line_number, match) in enumerate(headings):
+        if not match[2].strip():
+            raise ValueError("Expected a nonempty numbered SOP step label")
         stop = headings[i + 1][0] if i + 1 < len(headings) else end
         steps.append({"id": "step-" + str(i + 1), "label": match[2].strip(),
                       "text": match[2].strip() + "\n\n" + "\n".join(lines[line_number:stop - 1]).strip(),

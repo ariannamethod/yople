@@ -79,10 +79,12 @@ class PortableTests(unittest.TestCase):
         self.assertEqual(parse_markdown(serialize(record, "md")), record)
         self.assertEqual(yaml.safe_load(serialize(record, "yaml")), record)
 
-    def test_yaml_preserves_c1_controls_noncharacters_and_keys(self):
+    def test_yaml_preserves_controls_separators_whitespace_and_keys(self):
         row = self.library["records"][0]
         record = envelope(row, parse_json((DIST / row["path"]).read_bytes()), self.context)
-        record["data"]["A\u0085B"] = ["A" + chr(c) + "B" for c in (*range(0x7f, 0xa0), 0xfffe, 0xffff)]
+        codes = (*range(0x7f, 0xa0), 0x2028, 0x2029, 0xfffe, 0xffff)
+        values = ["A " + chr(c) + "   B" for c in codes]
+        record["data"]["example"] = {key: values for key in values}
         text = serialize(record, "yaml")
         self.assertEqual(yaml.safe_load(text), record)
         from import_record import convert

@@ -38,6 +38,8 @@ decimal integers may be plain. This intentionally does not accept arbitrary
 YAML configuration files or silently apply YAML 1.1 boolean conversions.
     """
     text = bounded(raw)
+    if any(char in text for char in ("\u0085", "\u2028", "\u2029")):
+        raise ValueError("Escape literal Unicode line breaks (NEL, LS, PS) in portable YAML")
     try:
         import yaml
     except ImportError as exc:

@@ -151,9 +151,9 @@ def envelope(row, data, context):
 
 
 def yaml_scalar(value):
-    # JSON permits literal C1 controls and noncharacters that YAML readers may
-    # reject or fold (notably NEL). Escapes preserve their exact string values.
-    return re.sub(r"[\u007f-\u009f\ufffe\uffff]", lambda m: "\\u%04x" % ord(m.group()), canonical(value))
+    # YAML readers reject some JSON characters or fold Unicode line breaks and
+    # adjacent spaces. Escape those characters in both values and mapping keys.
+    return re.sub(r"[\u007f-\u009f\u2028\u2029\ufffe\uffff]", lambda m: "\\u%04x" % ord(m.group()), canonical(value))
 
 
 def yaml_text(value, depth=0):

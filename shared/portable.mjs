@@ -60,7 +60,7 @@ export function portableEnvelope(row,data,context) {
 }
 function portableYamlScalar(value) {
   // Keep JSON string values that YAML readers otherwise reject or fold.
-  return portableCanonical(value).replace(/[\u007f-\u009f\ufffe\uffff]/g,
+  return portableCanonical(value).replace(/[\u007f-\u009f\u2028\u2029\ufffe\uffff]/g,
     char=>"\\u"+char.charCodeAt(0).toString(16).padStart(4,"0"));
 }
 function portableYaml(value,depth=0) {
