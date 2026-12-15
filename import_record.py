@@ -14,6 +14,7 @@ import sys
 
 from portable_record import (MAX_BYTES, MAX_DEPTH, MAX_NODES, canonical,
                              parse_json, parse_markdown, validate)
+from source_adapters import n8n_json, agent_sop_markdown
 
 CONVERTER_VERSION = 1
 
@@ -159,6 +160,8 @@ ADAPTERS = {
     "portable-yaml@1": lambda raw: portable(raw, parse_yaml),
     "portable-md@1": lambda raw: portable(raw, parse_markdown),
     "markdown-headings@1": markdown_headings,
+    "agent-sop-markdown@1": lambda raw: agent_sop_markdown(raw, bounded, workflow_draft),
+    "n8n-json@1": lambda raw: n8n_json(raw, bounded, workflow_draft),
 }
 
 

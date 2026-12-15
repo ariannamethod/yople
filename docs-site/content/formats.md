@@ -121,6 +121,39 @@ until an editor supplies the missing fields and completes catalog admission.
 Even a valid portable envelope still needs original-file integrity and rights
 checks before admission. Importing a document is not acceptance of its instructions.
 
+| Source adapter | Extracted structure | Required review and losses |
+| --- | --- | --- |
+| `agent-sop-markdown@1` | Contiguous numbered level-three steps inside one `## Steps` section, with source lines and literal version | Numbering does not prove dependencies. Constraints remain text; time estimates do not become timeouts. Parameters, owner and lifecycle are not authority. |
+| `n8n-json@1` | Node type/version, source pointers and ordered connection ports | Code, expressions, credentials, URL values, prompts and runtime metadata are omitted. Only an unambiguous linear graph gets an incomplete draft. Branches, joins, cycles, specialized/disabled nodes and alternative terminals remain review data. |
+
+The n8n reader retains decimal node versions such as `4.2` as exact strings.
+This does not change Record v1's safe-integer contract. It accepts at most 200
+nodes and 2,000 edges within the same byte, nesting and node-count limits.
+Neither adapter grants a role, approval or executable workflow.
+
+## Review an explicit source batch
+
+`import_batch.py` accepts a manifest listing local files, exact digests, source
+revisions, adapters and a rights decision. It checks every source before staging,
+deduplicates matching bytes and leaves a result for every item. It never searches
+or downloads repositories. `hold`, `link-only` and `original-ideas` entries remain
+held; only entries declared `adapt` reach conversion. That declaration still
+requires independent rights review and is not catalog admission.
+
+```sh
+python3 import_batch.py sources.json --source-root ./private-sources --staging ./private-review > batch-report.json
+```
+
+The manifest has `version: 1` and an `items` array. Each item needs `path` (relative
+POSIX path), `sha256`, `adapter`, `canonical_url`, `revision`, `license`,
+`rights_decision` and `rights_evidence` (an HTTPS evidence link). Preserve original
+notices, author and content-specific license evidence in the private review record.
+Paths cannot escape the source directory or pass through symlinks. Each batch
+allows at most 2,000 listed items and 64 MiB of source bytes read; each source and
+manifest still has the 1 MiB limit. A failed item is reported and does not erase
+other results. Exit status 1 means at least one item failed; 2 means the manifest
+or invocation was invalid. Identical replays reuse their staged reports.
+
 Binary DOCX/PDF files, scanned pages and unstructured prose require extraction
 and human review. No exact conversion or OCR capability is claimed.
 
