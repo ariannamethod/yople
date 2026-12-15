@@ -20,7 +20,7 @@ PUBLIC = (
     "catalog_mcp.py", "catalog_search.py", "smoke_mcp.py", "verify.py", "requirements-test.txt",
     "pilot-1.json", "pilot-2.json", "LICENSE", "NOTICE", "NOTICE-org-kit",
     "openapi.json", "ATTRIBUTION.md", "README.md",
-    "portable_record.py", "export_record.py",
+    "portable_record.py", "export_record.py", "import_record.py", "requirements-import.txt",
 )
 
 
