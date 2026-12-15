@@ -41,6 +41,40 @@ class ArchiveTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
             verify(self.root)
 
+    def test_hosted_mcp_byte_limits(self):
+        catalogs = ("index.json", "library.json", "summaries/catalog.search.json")
+        folders = ("companies", "enterprises", "graphs", "roles", "sops", "workflows")
+        limits = {name: 524288 for name in catalogs}
+        limits.update({f"{folder}/example.json": 131072 for folder in folders})
+        for name, limit in limits.items():
+            with self.subTest(name=name):
+                path = self.root / name
+                path.parent.mkdir(exist_ok=True)
+                # One more byte still fits if a check incorrectly counts characters.
+                payload = '"é"'.encode("utf-8").ljust(limit)
+                path.write_bytes(payload)
+                self.rehash()
+                verify(self.root)
+                path.write_bytes(payload + b"\n")
+                self.rehash()
+                with self.assertRaisesRegex(ValueError, f"{name}.*{limit + 1}.*{limit}"):
+                    verify(self.root)
+                path.write_bytes(payload)
+
+    def test_offline_build_without_search_summary(self):
+        for name in ("answers/example.json", "workflows/example.html", "summaries/other.json"):
+            path = self.root / name
+            path.parent.mkdir()
+            path.write_bytes(b" " * 524289)
+        self.rehash()
+        verify(self.root)
+
+    def test_library_is_required_before_astro(self):
+        (self.root / "library.json").unlink(missing_ok=True)
+        self.rehash()
+        with self.assertRaisesRegex(ValueError, "Missing distribution.*library.json"):
+            verify(self.root)
+
     def test_unlisted_or_missing_files(self):
         extra = self.root / "extra.txt"
         extra.touch()
