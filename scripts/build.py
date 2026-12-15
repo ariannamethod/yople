@@ -12,6 +12,7 @@ from discovery import build as discover
 import library
 import organizations
 import agent_plugin
+import portable
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://yople.org/"
@@ -19,6 +20,7 @@ PUBLIC = (
     "catalog_mcp.py", "catalog_search.py", "smoke_mcp.py", "verify.py", "requirements-test.txt",
     "pilot-1.json", "pilot-2.json", "LICENSE", "NOTICE", "NOTICE-org-kit",
     "openapi.json", "ATTRIBUTION.md", "README.md",
+    "portable_record.py", "export_record.py",
 )
 
 
@@ -114,6 +116,7 @@ def build(out):
         add_practice(out, collection)
     organizations.build(out)
     library.publish_library(out)
+    portable.build(out)
     for name in PUBLIC:
         shutil.copyfile(ROOT / name, out / name)
     (out / ".nojekyll").touch()
