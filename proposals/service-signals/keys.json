@@ -1,0 +1,10 @@
+{
+  "observed-feature-demand": {
+    "check": "Both snapshots yield two distinct F1 issues on 2026-04-07. Count I1 once. The case includes I3 and excludes the proposed I2. The control matches I1 and I2 exactly. With no snapshot date, hold the count.",
+    "gap": "Matching totals can hide a substitution. A proposal alone gives no evidence of an applied label or customer impact."
+  },
+  "support-cumulative-deadline-capacity": {
+    "check": "Hold the case at minute 20 because 25 minutes are due against 20 available. The five-minute shortfall remains in the record even though all 60 minutes fit by minute 60. The control fits both deadlines exactly. A missing first reading blocks the calculation.",
+    "gap": "Later capacity cannot satisfy an earlier deadline. A calculated fit cannot establish staffing or authorize a service promise."
+  }
+}
