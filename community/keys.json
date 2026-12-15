@@ -1,0 +1,18 @@
+{
+  "kit-return-readiness": {
+    "check": "Полный набор с совпадающим фактическим возвратом готов в 10:00. Отсутствующая деталь или неизвестное время требуют hold.",
+    "gap": "Запись возврата не доказывает комплектность или окончание подготовки."
+  },
+  "kit-loan-window": {
+    "check": "10:30–11:00 is feasible with the full 15-minute turnaround before 11:15. At readiness10:00, 10:00 is earliest. Missing the staffed11:00 return makes the original case hold.",
+    "gap": "An open calendar slot does not establish kit readiness or a staffed return."
+  },
+  "kit-handoff-review": {
+    "check": "仅备货时为 hold。申请和套件一致、有独立见证的实际领取才进入 review-ready；K2 不匹配时为 hold。",
+    "gap": "备货或完整文件不等于实际领取。"
+  },
+  "onboarding-alias-state-review": {
+    "check": "PENDING remains hold. A matching REGISTERED receipt plus confirmation, approval and a different reviewer is review-ready. Q9 remains hold.",
+    "gap": "An action request or queued message does not prove an alias was registered."
+  }
+}

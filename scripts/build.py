@@ -13,6 +13,7 @@ import library
 import organizations
 import agent_plugin
 import portable
+import community
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://yople.org/"
@@ -79,7 +80,7 @@ def add_practice(out, collection):
     """Keep fictional inputs separate from keys in the browser and the archive."""
     source = ROOT / collection
     rows = library.read(ROOT / "data" / f"{collection}.json")
-    if collection in ("fieldwork", "teamwork", "atlas"):
+    if collection in ("fieldwork", "teamwork", "atlas", "community"):
         keys = library.read(source / "keys.json")
         library.require(keys.keys() == {row["id"] for row in rows}, f"Mismatched {collection} keys")
         library.require(all("answer" not in row for row in rows), f"Keep answers out of {collection} cards")
@@ -96,6 +97,8 @@ def add_practice(out, collection):
     if collection == "atlas":
         for name in ("sources.json", "stdio.json"):
             shutil.copyfile(source / name, dest / name)
+    if collection == "community":
+        shutil.copyfile(source / "sources.json", dest / "sources.json")
     for wid, cases in inputs.items():
         library.save(dest / f"{wid}.json", {"workflow": wid, "examples": cases})
     shutil.copyfile(source / "expected.json", out / "answers" / f"{collection}.json")
@@ -106,7 +109,7 @@ def build(out):
         src = ROOT / folder
         if any(p.is_symlink() for p in src.rglob("*")):
             raise ValueError(f"Link in {folder}")
-        shutil.copytree(src, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("pilot.json", "practice.json", "fieldwork.json", "teamwork.json", "atlas.json"))
+        shutil.copytree(src, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("pilot.json", "practice.json", "fieldwork.json", "teamwork.json", "atlas.json", "community.json"))
     pilots = library.read(ROOT / "data/pilot.json")
     library.extend(out, pilots)
     examples = json.loads((ROOT / "docs/pilot.md").read_text(encoding="utf8").split("```json\n")[1].split("```")[0])
@@ -114,6 +117,8 @@ def build(out):
     library.save(out / "answers/controls.json", examples)
     for collection in ("practice", "fieldwork", "teamwork", "atlas"):
         add_practice(out, collection)
+    community.stage(out, ROOT / "community")
+    add_practice(out, "community")
     organizations.build(out)
     library.publish_library(out)
     portable.build(out)

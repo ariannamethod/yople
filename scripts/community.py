@@ -1,0 +1,35 @@
+"""Stage the reviewed mixed community package without changing pinned inputs."""
+import library
+
+
+def stage(root, source):
+    package = library.read(source / "records.json")
+    library.require(set(package) == {"version", "roles", "sops", "companies"} and package["version"] == 1,
+                    "Invalid community record package")
+    library.require([r["role"] for r in package["roles"]] == ["circulation-coordinator"]
+                    and [r["id"] for r in package["sops"]] == ["SOP-LENDING-01"]
+                    and [r["id"] for r in package["companies"]] == ["story-kit-library"], "Unexpected community identities")
+    index = library.read(root / "index.json")
+    roles = {r["id"] for r in index["roles"]}
+    departments = {r["id"] for r in index["departments"]}
+    for group, identity in (("roles", "role"), ("sops", "id")):
+        existing = {r["id"] for r in index[group]}
+        for row in package[group]:
+            key = row[identity]
+            library.require(key not in existing and row.get("body") and row.get("locale") == "en", key)
+            library.require(row.get("source") == library.NOTES + "community.md" and row.get("references"), key)
+            library.require(isinstance(row.get("approval_gates"), list) and row["approval_gates"], key)
+            if group == "roles":
+                library.require(row["department"] in departments and row["reports_to"] in roles, key)
+                roles.add(key)
+            else:
+                library.require(row["owner_role"] in roles and set(row["participants"]) <= roles, key)
+            path = f"{group}/{key}.json"
+            index[group].append({"id": key, "path": path, "sha256": library.save(root / path, row)})
+        index[group].sort(key=lambda r: r["id"])
+    library.save(root / "index.json", index)
+    organizations = library.read(root / "organizations.json")
+    existing = {r["id"] for r in organizations["organizations"] + organizations["enterprises"]}
+    library.require(all(r["id"] not in existing for r in package["companies"]), "Duplicate community company")
+    organizations["organizations"].extend(package["companies"])
+    library.save(root / "organizations.json", organizations)

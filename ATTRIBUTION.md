@@ -12,6 +12,15 @@ The [practice](https://github.com/sipyourdrink-ltd/yople/blob/main/docs/practice
 
 The [Atlas collection](https://github.com/sipyourdrink-ltd/yople/blob/main/docs/atlas.md) adds 150 original Yople exercises with fictional inputs, comparison cases and answer keys. Its [source register](https://github.com/sipyourdrink-ltd/yople/blob/main/atlas/sources.json) records the project references and revisions used for topic context. These references do not imply endorsement.
 
+The [community package](https://github.com/sipyourdrink-ltd/yople/blob/main/docs/community.md)
+contains original lending exercises in English, Russian and Simplified Chinese,
+plus an adaptation of Amazon's MIT-0 employee-onboarding SOP. The adaptation
+keeps only a fictional alias-state review, removing real personal information,
+account creation and messages. [Its source register](community/sources.json)
+pins the original file, digest, authors, licenses and changes. Evergreen's booking
+documentation is contextual reading under CC BY-SA 3.0; its prose, data, images
+and translations are not redistributed. Neither source endorses Yople.
+
 Keep the following files with distributions.
 
 - [LICENSE](LICENSE) contains the full Apache License, Version 2.0.

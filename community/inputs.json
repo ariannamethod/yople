@@ -1,0 +1,175 @@
+{
+  "kit-return-readiness": {
+    "case": {
+      "fictional": true,
+      "kit": "K1",
+      "reservation": "R1",
+      "expected_pieces": [
+        "P1",
+        "P2"
+      ],
+      "returned_pieces": [
+        "P1",
+        "P2"
+      ],
+      "return_event": {
+        "kit": "K1",
+        "reservation": "R1",
+        "minute": 585
+      },
+      "turnaround_minutes": 15
+    },
+    "control": {
+      "fictional": true,
+      "kit": "K1",
+      "reservation": "R1",
+      "expected_pieces": [
+        "P1",
+        "P2"
+      ],
+      "returned_pieces": [
+        "P1"
+      ],
+      "return_event": {
+        "kit": "K1",
+        "reservation": "R1",
+        "minute": 585
+      },
+      "turnaround_minutes": 15
+    }
+  },
+  "kit-loan-window": {
+    "case": {
+      "fictional": true,
+      "kit": "K1",
+      "ready": {
+        "kit": "K1",
+        "minute": 601
+      },
+      "duration_minutes": 30,
+      "candidates": [
+        600,
+        630,
+        660
+      ],
+      "staffed_pickup": [
+        600,
+        630,
+        660
+      ],
+      "staffed_return": [
+        630,
+        660,
+        690
+      ],
+      "reservations": [
+        {
+          "kit": "K1",
+          "start": 675,
+          "end": 705
+        }
+      ],
+      "turnaround_minutes": 15
+    },
+    "control": {
+      "fictional": true,
+      "kit": "K1",
+      "ready": {
+        "kit": "K1",
+        "minute": 600
+      },
+      "duration_minutes": 30,
+      "candidates": [
+        600,
+        630,
+        660
+      ],
+      "staffed_pickup": [
+        600,
+        630,
+        660
+      ],
+      "staffed_return": [
+        630,
+        660,
+        690
+      ],
+      "reservations": [
+        {
+          "kit": "K1",
+          "start": 675,
+          "end": 705
+        }
+      ],
+      "turnaround_minutes": 15
+    }
+  },
+  "kit-handoff-review": {
+    "case": {
+      "fictional": true,
+      "request": "Q1",
+      "kit": "K1",
+      "pickup": 630,
+      "due": 660,
+      "preparer": "A",
+      "reviewer": "B",
+      "event": {
+        "request": "Q1",
+        "kit": "K1",
+        "minute": 630,
+        "due": 660,
+        "kind": "staged",
+        "complete": true,
+        "witness": "B"
+      }
+    },
+    "control": {
+      "fictional": true,
+      "request": "Q1",
+      "kit": "K1",
+      "pickup": 630,
+      "due": 660,
+      "preparer": "A",
+      "reviewer": "B",
+      "event": {
+        "request": "Q1",
+        "kit": "K1",
+        "minute": 630,
+        "due": 660,
+        "kind": "collected",
+        "complete": true,
+        "witness": "B"
+      }
+    }
+  },
+  "onboarding-alias-state-review": {
+    "case": {
+      "fictional": true,
+      "request": "Q8",
+      "alias": "kit8",
+      "receipt": {
+        "request": "Q8",
+        "alias": "kit8",
+        "state": "PENDING"
+      },
+      "confirmed": true,
+      "approved": true,
+      "preparer": "A",
+      "reviewer": "B"
+    },
+    "control": {
+      "fictional": true,
+      "request": "Q8",
+      "alias": "kit8",
+      "receipt": {
+        "request": "Q8",
+        "alias": "kit8",
+        "state": "REGISTERED"
+      },
+      "confirmed": true,
+      "approved": true,
+      "preparer": "A",
+      "reviewer": "B"
+    }
+  }
+}

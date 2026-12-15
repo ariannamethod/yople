@@ -52,7 +52,7 @@ jobs:
         run: python -B scripts/build.py
       - name: Install Python test dependencies
         run: |
-          python -m pip install -r requirements-test.txt
+          python -m pip install -r requirements-test.txt -r requirements-import.txt
           python -m pip check
       - name: Check the offline reader before replacing it with the hosted site
         run: python -B -m unittest discover -s tests -v

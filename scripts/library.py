@@ -36,10 +36,10 @@ def require(ok, message):
 def extend(root: Path, rows, *, collection="pilot"):
     """Add one checked batch. Its comparisons may point to earlier collections."""
     source = {"pilot": PILOT, "practice": PRACTICE, "fieldwork": NOTES + "fieldwork.md",
-              "atlas": NOTES + "atlas.md", "teamwork": NOTES + "teamwork.md"}[collection]
+              "atlas": NOTES + "atlas.md", "teamwork": NOTES + "teamwork.md", "community": NOTES + "community.md"}[collection]
     index = read(root / "index.json")
     ids = {k: {row["id"] for row in index[k]} for k in ("workflows", "departments", "sops", "roles")}
-    require(len(rows) == {"teamwork": 37, "atlas": 150}.get(collection, 10), f"Incomplete {collection} collection")
+    require(len(rows) == {"teamwork": 37, "atlas": 150, "community": 4}.get(collection, 10), f"Incomplete {collection} collection")
     seen = set(ids["workflows"])
     for row in rows:
         wid = row["id"]
@@ -70,6 +70,9 @@ def extend(root: Path, rows, *, collection="pilot"):
                     id=wid, scenarios=[scenario], case=row["case"], references=row["references"],
                     nearest_id=row["nearest_id"], delta=row["delta"],
                     plan_hash=hashlib.sha256(encode(plan)).hexdigest())
+        if "locale" in row:
+            require(isinstance(row["locale"], str) and re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", row["locale"]), wid)
+            card["locale"] = row["locale"]
         if "search_topics" in row:
             topics = row["search_topics"]
             require(isinstance(topics, list) and 0 < len(topics) <= 12

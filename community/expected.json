@@ -1,0 +1,46 @@
+{
+  "kit-return-readiness": {
+    "case": {
+      "status": "review",
+      "kit": "K1",
+      "ready_at": 600
+    },
+    "control": {
+      "status": "hold"
+    }
+  },
+  "kit-loan-window": {
+    "case": {
+      "status": "review",
+      "kit": "K1",
+      "pickup": 630,
+      "due": 660
+    },
+    "control": {
+      "status": "review",
+      "kit": "K1",
+      "pickup": 600,
+      "due": 630
+    }
+  },
+  "kit-handoff-review": {
+    "case": {
+      "status": "hold"
+    },
+    "control": {
+      "status": "review",
+      "request": "Q1",
+      "kit": "K1"
+    }
+  },
+  "onboarding-alias-state-review": {
+    "case": {
+      "status": "hold"
+    },
+    "control": {
+      "status": "review",
+      "request": "Q8",
+      "alias": "kit8"
+    }
+  }
+}

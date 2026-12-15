@@ -1,0 +1,31 @@
+# Community lending and onboarding controls
+
+These fictional examples cover a complete kit's readiness, a staffed lending
+window, witnessed collection, and an onboarding alias's recorded state. They
+exercise reference workflows in English, Russian and Simplified Chinese.
+
+Open `inputs.json`, compare `case` and `control`, then run:
+
+```sh
+python3 check_community.py
+```
+
+In the source checkout use `python3 static/check_community.py`. The released
+archive puts the checker at its root and the expected results under
+`answers/community.json`. The checker evaluates supplied mock values only. It
+does not reserve inventory, create accounts, contact people or run a workflow.
+
+Times are integer minutes within one fictional day. All timestamps and required
+facts must be supplied. A ready or review result is a local calculation, not
+proof of a real-world collection or permission to perform an action.
+
+The Story Kit Library company joins an aggregate desk-capacity note with a
+separately supplied list of staffed events and a physical readiness table.
+Capacity does not imply that a particular pickup or return is staffed. Its final
+review waits for the proposed window and a witnessed collection record. The
+author cannot accept their own handoff.
+
+See `sources.json` for exact source revisions, content licenses, scope and changes.
+Contextual references retain their own licenses. The lending exercises are
+original Yople examples. The alias exercise adapts one AWS Samples SOP under
+MIT-0 and deliberately removes live onboarding actions and personal information.

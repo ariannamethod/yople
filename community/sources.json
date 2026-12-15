@@ -1,0 +1,40 @@
+[
+  {
+    "workflows": [
+      "kit-return-readiness",
+      "kit-loan-window",
+      "kit-handoff-review"
+    ],
+    "decision": "original-ideas",
+    "record_license": "Apache-2.0",
+    "origin": "Original fictional Yople exercises; no source prose, data, images, translations or templates are reproduced.",
+    "reference": {
+      "repository": "evergreen-library-system/Evergreen",
+      "revision": "3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6",
+      "file": "docs/modules/circulation/pages/booking.adoc",
+      "url": "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/circulation/pages/booking.adoc",
+      "content_license": "CC-BY-SA-3.0",
+      "license_url": "https://github.com/evergreen-library-system/Evergreen/blob/3b7ed019b16dc9b4ef770d3c5afee9d9dfeb51d6/docs/modules/shared/pages/licensing.adoc"
+    },
+    "changes": "New complete-kit and staffed-event constraints, synthetic identifiers, explicit unknown states, independent review and original EN/RU/zh-Hans exercises. The source remains a contextual link under its own license."
+  },
+  {
+    "workflows": [
+      "onboarding-alias-state-review"
+    ],
+    "decision": "adapt",
+    "record_license": "Apache-2.0",
+    "origin": "Adapted as a narrow fictional review exercise from AWS Samples; original source has MIT-0 terms covering software and associated documentation.",
+    "reference": {
+      "repository": "aws-samples/sample-sop-mcp",
+      "revision": "e012469e52180068f0ff3ad0d2ef3cd8bf499e8a",
+      "file": "src/sop_mcp/resources/employee_onboarding_setup/employee_onboarding_setup.sop.md",
+      "url": "https://github.com/aws-samples/sample-sop-mcp/blob/e012469e52180068f0ff3ad0d2ef3cd8bf499e8a/src/sop_mcp/resources/employee_onboarding_setup/employee_onboarding_setup.sop.md",
+      "sha256": "87911f70031b4a3fb8b40d22251fae30b2d9948e496e48401ee02410fd1ca507",
+      "author": "Amazon.com, Inc. or its affiliates",
+      "content_license": "MIT-0",
+      "license_url": "https://github.com/aws-samples/sample-sop-mcp/blob/e012469e52180068f0ff3ad0d2ef3cd8bf499e8a/LICENSE"
+    },
+    "changes": "Four operational steps reduced to a two-stage local state reconciliation and independent review. Removed real employee information, account creation, emails and hardware selection. Added exact request/alias receipt matching and a same-author hold."
+  }
+]

@@ -103,7 +103,7 @@ class Atlas(unittest.TestCase):
 import catalog_mcp as m
 import json
 from collections import Counter
-for key in json.load(open('atlas/inputs.json')):
+for key in [*json.load(open('atlas/inputs.json')), *json.load(open('community/inputs.json'))]:
     del m.ENTRIES[key]
     del m.TERMS[key]
 m.FREQUENCY = Counter(term for row in m.TERMS.values() for term in row)
