@@ -25,7 +25,7 @@
     "language": "Language",
     "remember": "Saved language",
     "tag": "Your people. Human or otherwise.",
-    "notice": "Catalog entries, downloads and documentation are in English."
+    "notice": "Workflow controls and documentation are in English. Each record keeps its original language."
   },
   "home": {
     "title": "Yople. Your people. Human or otherwise.",
@@ -94,8 +94,8 @@
     "empty": "No workflows match these filters.",
     "reset": "Clear filters",
     "more": "Show more",
-    "help": "Try an English keyword like “news draft” or choose a department.",
-    "agentHelp": "Use English keywords such as “news draft” for API and MCP searches.",
+    "help": "Try a title, keywords like “news draft”, or a department.",
+    "agentHelp": "Search the API or MCP by title, ID or keywords such as “news draft”.",
     "fallback": "No match for all terms. Showing results without the AI qualifier.",
     "partial": "Partial matches only. Try two or three topic words or an exact ID."
   },

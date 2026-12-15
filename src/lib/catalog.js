@@ -16,7 +16,7 @@ const workflows = new Map(manifest.records.filter(r => r.kind === "workflow").ma
 export const items = cards.map(card => {
   const row = workflows.get(card.id);
   if (!row || row.sha256 !== card.sha256) throw Error("Workflow snapshot mismatch: " + card.id);
-  return {id:row.id, kind:row.kind, title:row.title, topics:row.topics,
+  return {id:row.id, kind:row.kind, title:row.title, locale:card.locale ?? "en", topics:row.topics,
     sha256:row.sha256, scenarios:card.scenarios, keywords:keywords(card),
     roles:[...new Set(card.stages.map(s => s.role))],
     departments:[...new Set(card.scenarios.map(s => s.department))], stages:card.stages.length};

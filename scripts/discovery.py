@@ -55,8 +55,9 @@ def slug(value):
     return value
 
 
-def link(path, text):
-    return f'<a href="../{escape(path)}">{escape(text)}</a>'
+def link(path, text, *, hreflang=None):
+    language = f' hreflang="{escape(hreflang)}"' if hreflang else ""
+    return f'<a href="../{escape(path)}"{language}>{escape(text)}</a>'
 
 
 def canonical(root, path):
@@ -64,7 +65,7 @@ def canonical(root, path):
     return root + path.removesuffix("/index.html").removesuffix(".html")
 
 
-def page(root, trail, json_path, description, body, entries=None):
+def page(root, trail, json_path, description, body, entries=None, *, locale="en"):
     """One level below the site root. Navigation is local, metadata is absolute."""
     name, path = trail[-1]
     title = name + " · Yople"
@@ -82,7 +83,7 @@ def page(root, trail, json_path, description, body, entries=None):
     entity = {
         "@type": "CollectionPage" if entries else "WebPage",
         "@id": url + "#page", "url": url, "name": name, "description": description,
-        "isPartOf": {"@id": root + "#website"}, "inLanguage": "en",
+        "isPartOf": {"@id": root + "#website"}, "inLanguage": locale,
         "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": items},
         "encoding": {"@type": "MediaObject", "contentUrl": root + json_path,
                      "encodingFormat": "application/json"},
@@ -117,8 +118,8 @@ def page(root, trail, json_path, description, body, entries=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{escape(title)}</title>
-<meta name="description" content="{escape(description)}">
+<title lang="{escape(locale)}">{escape(title)}</title>
+<meta name="description" content="{escape(description)}" lang="{escape(locale)}">
 <link rel="canonical" href="{escape(url)}">
 <link rel="alternate" type="application/json" href="../{escape(json_path)}">
 {markdown}
@@ -132,7 +133,7 @@ def page(root, trail, json_path, description, body, entries=None):
 <header><a class="brand" href="../index.html"><img src="../favicon.svg" width="32" height="32" alt="">Yople<span>.</span></a>
 <span>Your people. Human or otherwise.</span></header>
 <main id="content">
-<nav aria-label="Breadcrumb">{nav} <span aria-hidden="true">/</span> <span aria-current="page">{escape(name)}</span></nav>
+<nav aria-label="Breadcrumb">{nav} <span aria-hidden="true">/</span> <span aria-current="page" lang="{escape(locale)}">{escape(name)}</span></nav>
 {body}
 </main>
 <footer><a href="../departments/index.html">All departments</a>
@@ -177,8 +178,9 @@ def department(root, dept, records, cards):
         href = f"workflows/{wid}.html"
         entries.append((titles[0], href))
         kind = "Detailed brief" if card["brief"] else "Role graph only"
-        lines = "".join(f"<p>{escape(title)}</p>" for title in titles[1:])
-        rows.append(f"""<li><h2>{link(href, titles[0])}</h2>{lines}
+        locale = card.get("locale", "en")
+        lines = "".join(f'<p lang="{escape(locale)}">{escape(title)}</p>' for title in titles[1:])
+        rows.append(f"""<li><h2 lang="{escape(locale)}">{link(href, titles[0], hreflang=locale)}</h2>{lines}
 <p class="sub">{kind} · {count(len(card["stages"]), "stage")} · {link(f"workflows/{wid}.json", "Workflow JSON")}</p></li>""")
     description = (
         f"Explore {count(len(records), 'workflow')} in {label(dept)}. "
@@ -191,7 +193,7 @@ def department(root, dept, records, cards):
     return page(root, [DIRECTORY, (name, path)], json_path, description, body, entries)
 
 
-def instructions(stages):
+def instructions(stages, locale="en"):
     numbers = {s["id"]: i for i, s in enumerate(stages, 1)}
     rows = []
     for stage in stages:
@@ -199,7 +201,7 @@ def instructions(stages):
         timing = f"After {deps}" if deps else "No prerequisites"
         role = slug(stage["role"])
         charter = link(f"roles/{role}.json", label(role))
-        text = f'<p>{escape(stage["instruction"])}</p>' if stage["instruction"] else ""
+        text = f'<p lang="{escape(locale)}">{escape(stage["instruction"])}</p>' if stage["instruction"] else ""
         rows.append(f"""<li><h3>{escape(label(stage["id"]))}</h3>
 <p class="sub">{charter} · {timing} · {int(stage["timeout_seconds"])} s limit</p>{text}</li>""")
     return '<ol class="steps">' + "".join(rows) + "</ol>"
@@ -227,12 +229,14 @@ def workflow(root, card):
     data = f"workflows/{wid}.json"
     scenarios = card["scenarios"]
     depts = list(dict.fromkeys(slug(s["department"]) for s in scenarios))
-    name = label(wid)
+    locale = card.get("locale", "en")
+    lang = escape(locale)
     title = scenarios[0]["title"]
+    name = label(wid) if locale == "en" else title
     stages = card["stages"]
     dep = (label(depts[0]) + " workflows", f"departments/{depts[0]}.html")
     trail = [DIRECTORY, dep, (name, f"workflows/{wid}.html")]
-    also = "".join(f'<p>{escape(s["title"])}</p>' for s in scenarios[1:])
+    also = "".join(f'<p lang="{lang}">{escape(s["title"])}</p>' for s in scenarios[1:])
     if len(depts) > 1:
         others = " · ".join(link(f"departments/{d}.html", label(d)) for d in depts[1:])
         also += f"<p>Also listed under {others}</p>"
@@ -240,9 +244,9 @@ def workflow(root, card):
     if brief:
         kind = "Detailed brief"
         summary = f"""<dl>
-<div><dt>Deliverable</dt><dd>{escape(brief["deliverable"])}</dd></div>
-<div><dt>Inputs</dt><dd>{escape(brief["inputs"])}</dd></div>
-<div class="stop"><dt>Stop if</dt><dd>{escape(brief["blocked_if"])}</dd></div>
+<div><dt>Deliverable</dt><dd lang="{lang}">{escape(brief["deliverable"])}</dd></div>
+<div><dt>Inputs</dt><dd lang="{lang}">{escape(brief["inputs"])}</dd></div>
+<div class="stop"><dt>Stop if</dt><dd lang="{lang}">{escape(brief["blocked_if"])}</dd></div>
 </dl>"""
     else:
         kind = "Role graph only"
@@ -250,25 +254,26 @@ def workflow(root, card):
 Agree on inputs, deliverable, instructions and stop conditions with the reviewer before use.</p>"""
     description = (
         f"{title.rstrip('.')}. {kind} with {count(len(stages), 'stage')}, human review and a fictional case."
+        if locale == "en" else brief["deliverable"] if brief else title
     )
     practice = ""
     for group in ("practice", "fieldwork", "teamwork", "atlas", "community"):
         if scenarios[0]["id"] == f"{group}-{wid}":
             practice = f'<p>{link(f"{group}/{wid}.json", "Open the case and control inputs (JSON)")}</p>'
     body = f"""<p class="eyebrow">{kind} · Reference only</p>
-<h1>{escape(title)}</h1>{also}
+<h1 lang="{lang}">{escape(title)}</h1>{also}
 <p class="actions">{link(f"index.html#{wid}", "Open in Yople")} {link(data, "Workflow JSON")}
 {link(f"workflows/{wid}.md", "Markdown")}</p>
 {summary}
 <section><h2>{count(len(stages), "stage")}</h2>
 <p>Follow the prerequisites. Stages with the same prerequisites can be reviewed together.
 Role links open JSON charters.</p>
-{instructions(stages)}</section>
+{instructions(stages, locale)}</section>
 {controls(card)}
-<section class="case"><h2>Try a fictional case</h2><p>{escape(card["case"])}</p>
+<section class="case"><h2>Try a fictional case</h2><p lang="{lang}">{escape(card["case"])}</p>
 <p>What can you conclude, what is missing and who should check it?</p>
-{practice}{link("answers/" + wid + ".json", "Open answer key (JSON)")}</section>"""
-    return page(root, trail, data, description, body)
+{practice}{link("answers/" + wid + ".json", "Open answer key (JSON)", hreflang=locale)}</section>"""
+    return page(root, trail, data, description, body, locale=locale)
 
 
 def guide(root, groups, cards):

@@ -188,6 +188,14 @@ const make = (tag, text, cls) => {
   if (cls) el.className = cls;
   return el;
 };
+function content(el, value, locale) {
+  el.lang = locale;
+  el.textContent = value;
+  return el;
+}
+function recordLabel(card) {
+  return card.locale && card.locale !== "en" ? card.scenarios[0].title : label(card.id);
+}
 const acronyms = new Set("ai api bci ci cve db dr eu fx hr iiif it mcp ocr pr qa rfp rtl saas sla ux".split(" "));
 function label(id) {
   const s = id.split("-").map(x => acronyms.has(x) ? x.toUpperCase() : x).join(" ");
@@ -237,9 +245,10 @@ function search() {
   hits.sort((a,b) => b.score-a.score || a.c.id.localeCompare(b.c.id,"en"));
   const fragment = document.createDocumentFragment();
   for (const {c} of hits) {
-    const a = make("a", label(c.id));
+    const a = make("a");
     a.href = "#" + c.id;
     if (c === active) a.setAttribute("aria-current","page");
+    a.append(content(make("span"), recordLabel(c), c.locale ?? "en"));
     a.append(make("small", c.departments.map(label).join(" · ")));
     const li = make("li"); li.append(a); fragment.append(li);
   }
@@ -257,14 +266,15 @@ function mark() {
     } else a.removeAttribute("aria-current");
   }
 }
-function briefRow(name, value, cls) {
+function briefRow(name, value, locale = "en", cls) {
   const row = make("div",null,cls);
-  row.append(make("dt",name),make("dd",value)); $("brief").append(row);
+  row.append(make("dt",name),content(make("dd"),value,locale)); $("brief").append(row);
 }
 function show(focus) {
   active = items.find(c => "#"+c.id === location.hash) || items.find(c=>c.id==="agent-delegation-boundaries") || items[0];
   if (!active) return;
   const c = active;
+  const locale = c.locale ?? "en";
   pick(false);
   $("article").hidden = false;
   if ($("file").href.startsWith("blob:")) URL.revokeObjectURL($("file").href);
@@ -272,14 +282,14 @@ function show(focus) {
   $("file").download = c.id + ".json";
   $("file").href = URL.createObjectURL(new Blob([JSON.stringify(projected,null,2)], {type:"application/json"}));
   $("category").textContent = [...c.departments.map(label), c.brief ? "Brief" : "Graph only"].join(" · ");
-  $("title").textContent = c.scenarios[0]?.title || label(c.id);
-  document.title = location.hash ? label(c.id) + " · Yople" : "Yople. Your people. Human or otherwise.";
+  content($("title"), c.scenarios[0]?.title || label(c.id), locale);
+  content(document.querySelector("title"), location.hash ? recordLabel(c) + " · Yople" : "Yople. Your people. Human or otherwise.", location.hash ? locale : "en");
   $("brief").replaceChildren();
-  if (c.scenarios.length>1) briefRow("Also useful for",c.scenarios.slice(1).map(s=>s.title).join(" · "));
+  if (c.scenarios.length>1) briefRow("Also useful for",c.scenarios.slice(1).map(s=>s.title).join(" · "),locale);
   if (c.brief) {
-    briefRow("Deliverable", c.brief.deliverable);
-    briefRow("Inputs", c.brief.inputs);
-    briefRow("Stop if", c.brief.blocked_if, "stop");
+    briefRow("Deliverable", c.brief.deliverable, locale);
+    briefRow("Inputs", c.brief.inputs, locale);
+    briefRow("Stop if", c.brief.blocked_if, locale, "stop");
   } else {
     briefRow("Before starting","Define the inputs, deliverable and stop conditions. This graph specifies the sequence of roles only.");
   }
@@ -293,7 +303,7 @@ function show(focus) {
     const li = make("li"), d = make("details"), summary=make("summary");
     summary.append(make("span",number(i),"num"),make("span",label(s.id)));
     d.append(summary);
-    if (s.instruction) d.append(make("p",s.instruction));
+    if (s.instruction) d.append(content(make("p"),s.instruction,locale));
     const deps = s.depends_on.map(id => ids.get(id) || id);
     d.append(make("p",[label(s.role),deps.length ? "After "+deps.join(", ") : "No prerequisites",s.timeout_seconds+" s"].join(" · "),"sub"));
     if (s.approval_gates.length) {
@@ -306,10 +316,10 @@ function show(focus) {
   $("approval").replaceChildren(make("strong","Human approval"),
     make("p", gates.size ? [...gates].sort().map(label).join(" · ") : "No gates listed in the supplied roles."),
     make("p","This library grants no permissions. An independent reviewer must check the exact draft.","sub"));
-  $("case").textContent = c.case;
+  content($("case"), c.case, locale);
   $("reveal").open = false;
-  $("finding").textContent = keys[c.id].gap;
-  $("check").textContent = keys[c.id].check;
+  content($("finding"), keys[c.id].gap, locale);
+  content($("check"), keys[c.id].check, locale);
   $("permalink").href="workflows/"+c.id+".html";
   $("record").href="workflows/"+c.id+".json";
   let exports=document.getElementById("portable-links");

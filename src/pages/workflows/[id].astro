@@ -11,31 +11,34 @@ export function getStaticPaths() {
 }
 
 const { card } = Astro.props;
-const { id, brief, stages, scenarios } = card;
+const { id, brief, stages, scenarios, locale = "en" } = card;
 const related = usesWorkflow(id);
 const [primary, ...others] = scenarios;
 const exercise = ['practice', 'fieldwork', 'teamwork', 'atlas', 'community'].find(group => primary.id === `${group}-${id}`);
 const dataPath = `/workflows/${id}.json`;
 const markdown = `/workflows/${id}.md`;
 const kind = brief ? 'Detailed brief' : 'Role graph only';
-const description = `${primary.title.replace(/\.$/, '')}. ${kind} with ${stages.length} stages, human review and a fictional case.`;
+const title = locale === "en" ? label(id) : primary.title;
+const description = locale === "en"
+  ? `${primary.title.replace(/\.$/, '')}. ${kind} with ${stages.length} stages, human review and a fictional case.`
+  : brief?.deliverable ?? primary.title;
 const roles = new Map(stages.map(stage => [stage.role, stage.approval_gates]));
 const numbers = new Map(stages.map((stage, i) => [stage.id, String(i + 1).padStart(2, '0')]));
 const procedures = [...new Set(scenarios.map(s => s.sop).filter(Boolean))];
 ---
 
-<Layout title={label(id)} description={description} kind="Article" dataPath={dataPath} markdown={markdown}>
+<Layout {title} {description} contentLang={locale} kind="Article" dataPath={dataPath} markdown={markdown}>
   <article class="workflow">
     <nav aria-label="Breadcrumb" class="trail">
       <a href="/departments">Departments</a>
       <span aria-hidden="true">/</span>
       <a href={`/departments/${primary.department}`}>{label(primary.department)}</a>
       <span aria-hidden="true">/</span>
-      <span aria-current="page">{label(id)}</span>
+      <span aria-current="page" lang={locale}>{title}</span>
     </nav>
 
     <p class="meta">{kind} · {stages.length} stages · {roles.size} {roles.size === 1 ? 'role' : 'roles'}</p>
-    <h1>{primary.title}</h1>
+    <h1 lang={locale}>{primary.title}</h1>
     <div class="actions">
       <a href={`/summaries/${id}.json`} download={`${id}.json`} class="save">Save summary <span aria-hidden="true">↓</span></a>
       <a href={dataPath}>Original JSON</a>
@@ -47,9 +50,9 @@ const procedures = [...new Set(scenarios.map(s => s.sop).filter(Boolean))];
     <RecordPrompt client:load section="workflows" id={id}/>
     {brief ? (
       <dl class="brief">
-        <div><dt>Deliverable</dt><dd>{brief.deliverable}</dd></div>
-        <div><dt>Inputs</dt><dd>{brief.inputs}</dd></div>
-        <div><dt class="stop">Stop if</dt><dd>{brief.blocked_if}</dd></div>
+        <div><dt>Deliverable</dt><dd lang={locale}>{brief.deliverable}</dd></div>
+        <div><dt>Inputs</dt><dd lang={locale}>{brief.inputs}</dd></div>
+        <div><dt class="stop">Stop if</dt><dd lang={locale}>{brief.blocked_if}</dd></div>
       </dl>
     ) : (
       <p class="graph-note">This graph lists roles and prerequisites only. Agree on inputs,
@@ -76,7 +79,7 @@ const procedures = [...new Set(scenarios.map(s => s.sop).filter(Boolean))];
                 <span>{stage.timeout_seconds} s limit</span>
                 {card.completion_nodes.includes(stage.id) && <strong>Final stage</strong>}
               </p>
-              {stage.instruction && <p>{stage.instruction}</p>}
+              {stage.instruction && <p lang={locale}>{stage.instruction}</p>}
             </div>
           </li>
         ))}
@@ -100,7 +103,7 @@ const procedures = [...new Set(scenarios.map(s => s.sop).filter(Boolean))];
     </section>
 
     <div class="exercise">
-      <Practice client:visible id={card.id} example={card.case} />
+      <Practice client:visible id={card.id} example={card.case} {locale} />
       {exercise && (
         <section class="replay" aria-labelledby="replay">
           <h3 id="replay">Replay the case</h3>
@@ -117,7 +120,7 @@ const procedures = [...new Set(scenarios.map(s => s.sop).filter(Boolean))];
         <h2 id="scenarios">Other scenarios</h2>
         <ul>
           {others.map(s => (
-            <li>{s.title} · <a href={`/departments/${s.department}`}>{label(s.department)}</a></li>
+            <li><span lang={locale}>{s.title}</span> · <a href={`/departments/${s.department}`}>{label(s.department)}</a></li>
           ))}
         </ul>
       </section>
