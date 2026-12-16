@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -90,9 +91,8 @@ STOP = {
 }
 
 
-@SERVER.tool(annotations=READ_ONLY)
-def get_workflow(id: str) -> dict[str, Any]:
-    """Read a digest-checked draft workflow by exact catalog ID. No execution."""
+def _verified_workflow_card(id: str) -> dict[str, Any]:
+    """Load the indexed raw card once, bound to the manifest digest."""
     entry = ENTRIES.get(id)
     if entry is None:
         raise ResourceError("Unknown workflow ID")
@@ -105,6 +105,13 @@ def get_workflow(id: str) -> dict[str, Any]:
     card = json.loads(raw.decode("utf-8"), object_hook=_public)
     if card["id"] != id:
         raise ResourceError("Workflow ID mismatch")
+    return card
+
+
+@SERVER.tool(annotations=READ_ONLY)
+def get_workflow(id: str) -> dict[str, Any]:
+    """Read one checked workflow with search topics excluded from tool output."""
+    card = _verified_workflow_card(id)
     return {
         k: card[k]
         for k in (
@@ -192,9 +199,20 @@ def _terms(text: str) -> set[str]:
     }
 
 
+# Suppress non-semantic function words only in the five historical topic sets.
+LEGACY_RU_STOP = frozenset({"с", "о", "от", "в", "к", "на", "по", "из", "для", "и", "у", "а"})
+LEGACY_DISPLAY_TITLES = {title.casefold(): slug for title, slug in (
+    ('Проверить готовность возвращённого набора', 'kit-return-readiness'),
+    ('核对共享套件的实际交接', 'kit-handoff-review'),
+    ('核对美术课的打包清单', 'reusable-session-packing'),
+    ('Рассчитать день напоминания о проверке описи', 'reminder-anchor-review'),
+    ('Сравнить время выпуска записи TRACE с архивными отметками', 'trace-historical-window'),
+)}
+
+
 def _weights(slug: str, entry: dict) -> dict[str, float]:
     # Record at most one weight per term per workflow. Never index answer keys.
-    detail = get_workflow(slug)
+    detail = _verified_workflow_card(slug)
     fields = [
         (0.75, str(detail.get("case") or "")),
         (
@@ -207,23 +225,90 @@ def _weights(slug: str, entry: dict) -> dict[str, float]:
         (1.8, " ".join(s["title"] for s in entry["scenarios"])),
         (2.1, slug + " " + " ".join(s["department"] for s in entry["scenarios"])),
     ]
-    return {term: weight for weight, text in fields for term in _terms(text)}
+    weights = {term: weight for weight, text in fields for term in _terms(text)}
+    # Only the five English-migrated records gain their historical localized
+    # search vocabulary. Do not index keys or change any other workflow scores.
+    if slug in LEGACY_DISPLAY_TITLES.values():
+        # Use the very same verified card bytes as other searchable fields.
+        # Keep the public get_workflow projection free of search metadata.
+        topics = detail.get("search_topics") or ()
+        for term in _terms(" ".join(topics)) - LEGACY_RU_STOP:
+            weights[term] = max(weights.get(term, 0.0), 1.0)
+    return weights
 
 
 TERMS = {slug: _weights(slug, entry) for slug, entry in ENTRIES.items()}
 FREQUENCY = Counter(term for row in TERMS.values() for term in row)
 
 
+# Search only. Preserve the original spelling for exact identifiers and
+# the stored term weights so existing corpus snapshots remain comparable.
+RELATED_TERMS = (
+    "translation translator translated translate",
+    "quote quoted quotation",
+    "hedge hedges qualifier caveat",
+    "rider riders passenger passengers",
+    "protocol preregistration preregistered",
+    "retrieval retrieve retrieved",
+    "assistant chatbot",
+    "evaluate evaluation evaluator",
+    "classify classification classifier",
+    "annotate annotation annotator",
+    "deploy deployed deployment",
+    "calibrate calibration calibrated",
+    "disagree disagreement contradictory contradict conflict",
+    "correction corrections retraction",
+    "citation cited cite",
+    "submit submission submitting",
+)
+RELATED = {term: group for group in map(_terms, RELATED_TERMS) for term in group}
+RELATED["timed out"] = frozenset({"timeout"})
+NOISE = _terms("any would actually each")
+
+# Only deliberately reviewed meaningful fragments of historical Han titles.
+# Arbitrary character slices (for example, grammatical joins) are not aliases.
+LEGACY_HAN_FRAGMENTS = {
+    "共享套件": "kit-handoff-review",
+    "美术课": "reusable-session-packing",
+}
+
+# Preserve exact former localized display titles after English-only content migration.
+# Normal ranking and historical pilot scores are deliberately unchanged.
+
 @SERVER.tool(annotations=READ_ONLY)
 def search_workflows(query: str, limit: int = 3) -> dict[str, Any]:
     """Suggest up to three workflows by task, stage, title, topic or exact ID. Check applicability."""
-    terms = _terms(query)
+    label = query.strip().casefold()
+    # Strip only outer Unicode punctuation. Inner text is never segmented,
+    # and Han matching remains restricted to the two curated phrases.
+    while label and unicodedata.category(label[0]).startswith("P"):
+        label = label[1:].lstrip()
+    while label and unicodedata.category(label[-1]).startswith("P"):
+        label = label[:-1].rstrip()
+    legacy = LEGACY_DISPLAY_TITLES.get(label) or LEGACY_HAN_FRAGMENTS.get(label)
+    if legacy in ENTRIES and isinstance(limit, int) and limit > 0:
+        item = ENTRIES[legacy]["scenarios"][0]
+        return {"rows": [{"id": legacy, "title": item["title"],
+                          "department": item["department"], "kind": ENTRIES[legacy]["kind"]}]}
+    # Apply the same Russian stopword rule to queries and the legacy index.
+    terms = _terms(query) - NOISE - LEGACY_RU_STOP
+    related = set().union(*(RELATED.get(term, ()) for term in terms)) - terms
+    if re.search(r"\btimed\s+out\b", query, re.IGNORECASE):
+        related.update(RELATED.get("timed out", frozenset()) - terms)
+    return _rank(query, limit, terms, related)
+
+
+def _rank(query: str, limit: int, terms: set[str], related: set[str]) -> dict[str, Any]:
     ranked = []
     for slug, entry in ENTRIES.items():
         weights = TERMS[slug]
         score = sum(
             weights[w] * math.log((len(ENTRIES) + 1) / (FREQUENCY[w] + 0.5))
             for w in sorted(terms & weights.keys())
+        )
+        score += sum(
+            0.65 * weights[w] * math.log((len(ENTRIES) + 1) / (FREQUENCY[w] + 0.5))
+            for w in sorted(related & weights.keys())
         )
         exact = query.strip().casefold() == slug
         if not exact and score <= 0:
@@ -235,7 +320,10 @@ def search_workflows(query: str, limit: int = 3) -> dict[str, Any]:
             "department": item["department"],
             "kind": entry["kind"],
         }
-        ranked.append((not exact, -score, slug, row))
+        # Prefer complete literal matches for multiword queries. Among partial
+        # matches keep term specificity, including the weight of rare words.
+        complete = len(terms) > 1 and terms <= weights.keys()
+        ranked.append((not exact, not complete, -score, slug, row))
     return {"rows": [row for *_, row in sorted(ranked)[: max(0, min(limit, 3))]]}
 
 

@@ -14,13 +14,25 @@ const keys = rows => rows.map(row => row.kind + "/" + row.id);
 const seed = "seed-to-news-draft";
 const backup = "alternate-source-readiness";
 const examples = [
+  ["rate calculation", "ai-sheet-fill-anchors"],
+  ["shifted argument", "ai-positional-slot-insertion"],
+  ["menu letters", "ai-locale-menu-mnemonics"],
+  ["recall lessons", "ai-spaced-recall-calendar"],
+  ["uneven observation intervals", "ai-observation-step-mean"],
+  ["print jobs", "ai-print-run-changeovers"],
   ["back", backup], ["backup supplier", backup], ["BACKUP SUPP", backup], [backup, backup],
   ["news draft", seed], [seed.toUpperCase(), seed], ["AI news", seed], ["новости ИИ", seed],
   ["人工智能新闻", seed], ["एआई समाचार", seed], ["supplier zzznomatch", null],
   ["Contract clause needs counsel review", "legal-adversarial-review"],
   ["invoice mismatch", "procure-to-pay-3way"],
-  ["TRACE transcript", "trace-transcript-review"], ["журнал вызовов TRACE", "trace-transcript-review"],
+  ["disputed crate", "disputed-crate-commit"], ["AI tile box", "ai-tile-box-merge"],
+  ["judge tie credit", "ai-judge-tie-credit"], ["TRACE transcript", "trace-transcript-review"], ["журнал вызовов TRACE", "trace-transcript-review"],
   ["TRACE historical freshness", "trace-historical-window"], ["архивная проверка TRACE", "trace-historical-window"],
+  ["Проверить готовность возвращённого набора", "kit-return-readiness"],
+  ["核对共享套件的实际交接", "kit-handoff-review"],
+  ["核对美术课的打包清单", "reusable-session-packing"],
+  ["Рассчитать день напоминания о проверке описи", "reminder-anchor-review"],
+  ["Сравнить время выпуска записи TRACE с архивными отметками", "trace-historical-window"],
   ["TRACE appraisal", "trace-outcome-brief"], ["заключение TRACE", "trace-outcome-brief"],
   ["журнал вызовов TRACE договор", null],
   ["edback", null], ["zzznomatch", null], ["...", null]
@@ -59,10 +71,19 @@ test("IDs are unambiguous within a kind, prefix matching is bounded and pages ar
   assert.equal(find("bAcK", workflow).rows[0].id, backup);
   assert.equal(find("backup supplier").rows[0].id, backup);
   assert.deepEqual(find("backup unrecognizedword").rows, []);
-  const all = await rest("back");
-  const first = await rest("back", "&limit=2");
-  const next = await rest("back", "&offset=" + first.next_offset);
-  assert.deepEqual(keys([...first.items,...next.items]), keys(all.items));
+  const all = await rest("back", "&limit=25");
+  const paged = [];
+  let offset = 0;
+  do {
+    const page = await rest("back", "&limit=2&offset=" + offset);
+    assert.equal(page.total, all.total);
+    assert(page.items.length > 0 && page.items.length <= 2);
+    paged.push(...page.items);
+    offset = page.next_offset;
+    if (offset !== null) assert.equal(offset, paged.length);
+  } while (offset !== null);
+  assert.equal(paged.length, all.total);
+  assert.deepEqual(keys(paged), keys(all.items));
   assert(!all.items.some(row => row.id === "orchard-union"));
   assert.equal((await rest("news draft")).fallback, undefined);
   assert.equal((await rest("AI news")).fallback, "without-ai");
@@ -126,3 +147,12 @@ for (const mode of ["--origin", "frozen"]) {
     assert(requests.every(url => url === "https://sipyourdrink-ltd.github.io/yople/summaries/catalog.search.json"));
   });
 }
+
+test("A shorter label completion wins a prefix tie before alphabetical ID order", () => {
+  const find = createSearch([
+    {kind:"workflow", id:"a", title:"Backpressure"},
+    {kind:"workflow", id:"z", title:"Backup"}
+  ]);
+  assert.deepEqual(ids(find("back").rows), ["z", "a"]);
+  assert.deepEqual(ids(find("backp").rows), ["a"]);
+});
