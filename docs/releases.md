@@ -8,7 +8,7 @@ Download all eight attached files for version 1.3.0 or later to an empty directo
 
 ```sh
 repo=sipyourdrink-ltd/yople
-version=1.4.1
+version=1.5.0
 gh release download "v$version" --repo "$repo"
 sha=$(gh api "repos/$repo/git/ref/tags/v$version" --jq '.object.sha')
 gh attestation verify SHA256SUMS --repo "$repo" --source-digest "$sha" \
@@ -22,7 +22,7 @@ Check the snapshot against `release.json`. For a browser and local MCP server, u
 
 The npm tarball contains only the public reference records, their catalog, a README and licensing notices. It has no executable entry point, install scripts or dependencies.
 
-If you already use [GitHub Packages for npm](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry), set the scope in your project's `.npmrc` to `@sipyourdrink-ltd:registry=https://npm.pkg.github.com`. With authenticated package read access, use `npm install --save-exact @sipyourdrink-ltd/yople@1.4.1`. The same tarball is freely downloadable from the release.
+If you already use [GitHub Packages for npm](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry), set the scope in your project's `.npmrc` to `@sipyourdrink-ltd:registry=https://npm.pkg.github.com`. With authenticated package read access, use `npm install --save-exact @sipyourdrink-ltd/yople@1.5.0`. The same tarball is freely downloadable from the release.
 
 ## Cut a release
 
@@ -40,6 +40,8 @@ gh workflow run release.yml --ref main -f version="$VERSION" -f commit="$SHA" -f
 The workflow verifies the CI run and file digests, recomputes the assets from the tested distribution, then attests them. It pins a lightweight tag to the reviewed SHA and checks every draft asset. A separate job publishes the data tarball to GitHub Packages using only the workflow token. It checks the registry integrity or downloads a fresh copy for comparison. The last job publishes the verified draft. Record the release URL, CI and release runs, commit, snapshot and verification result.
 
 ## Recovery
+
+A metadata failure names the failed checks: `release_present`, `prerelease`, `name`, `target_commitish`, `body`. `release_present` means that the lookup returned no release; it does not establish why. Values and release notes are not printed. Preserve the failed attempt, read the draft again and compare it with the approved inputs before choosing a recovery. No automatic retry or metadata overwrite is performed.
 
 - For transient errors, inspect the failed job and rerun failed jobs with the same inputs while main and the artifacts still match. A matching uploaded file or package is reused. A conflicting asset, tag or package stops the run. Keep the draft until the package check passes.
 - If CI artifacts expired before staging, rerun CI on the same current main revision, verify Pages and use the new run ID. If main changed or published bytes are wrong, stop and review a forward fix with a new version. Never repoint tags or replace published bytes.
